@@ -4241,7 +4241,7 @@ async function showResult(sc,fresh){lastResult=sc;show('vResult');if(fresh&&loca
  const ch=chOf(main);
  $('rDesc').textContent=main.desc+(sub!==main?` แต่ลึก ๆ คุณก็มีเชื้อ ${sub.name} อยู่ไม่น้อย ${sub.shortDef||''}`:'');
  $('rStr').innerHTML=(main.strengths||[]).map(x=>`<li>${esc(x)}</li>`).join('');
- $('rWatch').innerHTML=(main.watch||[]).map(x=>`<li>${esc(x)}</li>`).join('')+(low&&low!==main?`<li>ด้านที่คุณเลือกน้อยสุดคือ <b>${esc(low.name)}</b> ลองหยิบมาใช้บ้าง เช่น ${esc(low.shortDef)}</li>`:'');
+ $('rWatch').innerHTML=(main.watch||[]).map(x=>`<li>${esc(x)}</li>`).join('')+(low&&low!==main?`<li>สายที่คุณเลือกน้อยที่สุดคือ <b>${esc(low.name)}</b> ลองหยิบมุมนี้มาใช้บ้างก็ได้ เช่น ${esc(low.tryTip||low.shortDef)}</li>`:'');
  const nm=id=>esc(cu(id).name);
  const T=sc.tie;$('rTie').hidden=!T;
  if(T){const all=[rank[0],...T.with].map(nm).join(', ').replace(/, ([^,]*)$/,' และ $1');
