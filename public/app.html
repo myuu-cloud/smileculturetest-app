@@ -4249,11 +4249,11 @@ async function showResult(sc,fresh){lastResult=sc;show('vResult');if(fresh&&loca
    :`<b>คะแนนเท่ากัน ${fmtPct(sc.pct[rank[0]])}</b> ระหว่าง ${all} ตัดสินให้ ${nm(rank[0])} เป็นตัวหลัก${T.by==='h2h'?` เพราะในข้อที่ Culture เหล่านี้เจอกันตรง ๆ คุณเลือก ${nm(rank[0])} มากที่สุด`:T.by==='s3'?` เพราะคุณเลือก ${nm(rank[0])} แบบ "มากๆ" บ่อยที่สุด`:` เพราะคุณเลือก ${nm(rank[0])} แบบมั่นใจ ("แน่ๆ" ขึ้นไป) บ่อยที่สุด`}`}
  const R=relationsOf(sc,rank),N=Math.min(3,Math.max(1,+CFG.perPair||1)),m0=nm(rank[0]);
  const pick=x=>{const g=R.mg(x),n=QS.filter(q=>pairKey(q.a,q.b)===pairKey(rank[0],x)).length||1,full=3*n;
-  return g<0?`คุณกลับไปเลือก ${nm(x)} ซะงั้น`:g===0?`คุณแบ่งใจให้สองฝั่งเท่า ๆ กัน`:g<=full/3?`คุณเอียงมาทาง ${m0} แค่ปลายนิ้ว`:g<full?`คุณเลือก ${m0} ค่อนข้างชัด`:`คุณเลือก ${m0} เต็ม ๆ ทุกครั้ง`};
- const card=(id,cls,tag,def,meaning)=>{const c=cu(id),chx=chOf(c);return`<article class="rel ${cls}" style="--c:${esc(c.color)}"><div class="rel-img">${imgOrPh(c)}</div><div class="rel-txt"><span class="rel-tag">${tag}</span><h3>${esc(c.name)}</h3>${whoTxt(chx)?`<p class="rel-who">${esc(whoTxt(chx))}</p>`:''}<p class="rel-def">${def}</p><p class="rel-ev"><span>ตอนต้องเลือกระหว่าง ${m0} กับ ${nm(id)}</span>${pick(id)}</p><p class="rel-mean">${meaning}</p></div></article>`};
+  return g<0?`สุดท้ายคุณเอียงไปทาง ${nm(x)} มากกว่า`:g===0?`คุณเลือกสองฝั่งพอ ๆ กัน`:g<=full/3?`คุณเอียงมาทาง ${m0} เพียงนิดเดียว`:g<full?`คุณเลือก ${m0} ค่อนข้างชัด`:`คุณไม่เคยเลือก ${nm(x)} เลยสักครั้ง`};
+ const card=(id,cls,tag,def,meaning)=>{const c=cu(id),chx=chOf(c);return`<article class="rel ${cls}" style="--c:${esc(c.color)}"><div class="rel-img">${imgOrPh(c)}</div><div class="rel-txt"><span class="rel-tag">${tag}</span><h3>${esc(c.name)}</h3>${whoTxt(chx)?`<p class="rel-who">${esc(whoTxt(chx))}</p>`:''}<p class="rel-def">${def}</p><p class="rel-ev"><span>จากคำตอบของคุณ</span>${pick(id)}</p><p class="rel-mean">${meaning}</p></div></article>`};
  let html='';
- if(R.buddy)html+=card(R.buddy,'buddy','คู่หู','เจอข้อที่ต้องเลือกระหว่างสองสายนี้ทีไร คุณลังเลทุกที เพราะจริง ๆ ก็ชอบทั้งคู่','ทำงานด้วยกันแล้วลื่นมาก ยังพูดไม่จบอีกฝ่ายก็เก็ตแล้ว ได้คู่นี้อยู่โปรเจกต์เดียวกันเมื่อไร งานเดินไวแน่นอน');
- if(R.rival)html+=card(R.rival,'rival','คู่กัด','เจอข้อที่ต้องเลือกระหว่างสองสายนี้ทีไร คุณเลือกฝั่งตัวเองแบบไม่ต้องคิด','อยู่ทีมเดียวกันอาจมีเถียงกันบ้าง แต่คนสายนี้แหละที่เห็นจุดที่คุณมองข้าม ชวนมาช่วยดูงานก่อนส่ง งานจะรอดกว่าเดิม');
+ if(R.buddy)html+=card(R.buddy,'buddy','คู่หู',`เจอคำถามที่ต้องเลือกระหว่างสองสายนี้ทีไร คุณมักลังเล เพราะใจคุณไปได้ทั้งสองทาง แล้วแต่สถานการณ์`,'ทำงานด้วยกันแล้วลื่นมาก ยังพูดไม่จบอีกฝ่ายก็เก็ตแล้ว ได้คู่นี้อยู่โปรเจกต์เดียวกันเมื่อไร งานเดินไวแน่นอน');
+ if(R.rival)html+=card(R.rival,'rival','คู่กัด',`เจอคำถามที่ต้องเลือกระหว่างสองสายนี้ทีไร คุณมักเลือกฝั่ง ${m0} ได้ทันที ไม่ต้องคิดนาน`,'อยู่ทีมเดียวกันอาจมีเถียงกันบ้าง แต่คนสายนี้แหละที่เห็นจุดที่คุณมองข้าม ชวนมาช่วยดูงานก่อนส่ง งานจะรอดกว่าเดิม');
  $('rRel').hidden=!html;$('rRelGrid').innerHTML=html;$('rRelGrid').classList.toggle('one',!(R.buddy&&R.rival));
  $('rHow').innerHTML=`<ul>
   <li>ทั้งคู่หูและคู่กัด ดูจาก<b>ข้อที่ ${m0} เจอกับ Culture อื่นตรง ๆ</b> เท่านั้น แล้วเทียบว่าคุณเอียงไปทาง ${m0} มากแค่ไหน</li>
@@ -5257,7 +5257,7 @@ let sx=null,sy=0;$('qList').addEventListener('touchstart',e=>{if(e.target.closes
 $('qList').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4)step(dx<0?1:-1)},{passive:true});
 if(cards().length)showQ(Math.max(0,cards().findIndex(c=>!attempt.ans[c.dataset.id])))})()}
 if(!/^\/admin/.test(location.pathname)){(()=>{const E=t=>t.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-const MK=[['คุณลังเลทุกที'],['คุณเลือกฝั่งตัวเองแบบไม่ต้องคิด'],['ยังพูดไม่จบอีกฝ่ายก็เก็ตแล้ว'],['เห็นจุดที่คุณมองข้าม']];
+const MK=[['คุณมักลังเล'],['ได้ทันที ไม่ต้องคิดนาน'],['ยังพูดไม่จบอีกฝ่ายก็เก็ตแล้ว'],['เห็นจุดที่คุณมองข้าม']];
 window.playHL=()=>{const d=$('rDesc');if(d&&!d.dataset.hl){const t=d.textContent;const i=t.indexOf(' แต่ลึก ๆ คุณก็มีเชื้อ ');const fmt=s=>E(s).replace(/\*([^*]+)\*/g,'<mark>$1</mark>').replace(/\*/g,'');
  let h='<span class="dp">'+fmt(i<0?t:t.slice(0,i))+'</span>';if(i>=0){const r=t.slice(i+1).match(/^แต่ลึก ๆ คุณก็มีเชื้อ (.+?) อยู่ไม่น้อย (.*)$/);h+='<span class="dp dp2">'+(r?'แต่ลึก ๆ คุณก็มีเชื้อ <mark>'+E(r[1])+'</mark> อยู่ไม่น้อย '+fmt(r[2]):fmt(t.slice(i+1)))+'</span>'}d.innerHTML=h;d.dataset.hl=1}
  document.querySelectorAll('#rRelGrid .rel-def,#rRelGrid .rel-mean').forEach(p=>{if(p.querySelector('mark'))return;let h=p.innerHTML;MK.forEach(([k])=>{h=h.replace(k,'<mark>'+k+'</mark>')});p.innerHTML=h})};

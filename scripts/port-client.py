@@ -406,7 +406,7 @@ let sx=null,sy=0;$('qList').addEventListener('touchstart',e=>{if(e.target.closes
 $('qList').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4)step(dx<0?1:-1)},{passive:true});
 if(cards().length)showQ(Math.max(0,cards().findIndex(c=>!attempt.ans[c.dataset.id])))})()}
 if(!/^\/admin/.test(location.pathname)){(()=>{const E=t=>t.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-const MK=[['คุณลังเลทุกที'],['คุณเลือกฝั่งตัวเองแบบไม่ต้องคิด'],['ยังพูดไม่จบอีกฝ่ายก็เก็ตแล้ว'],['เห็นจุดที่คุณมองข้าม']];
+const MK=[['คุณมักลังเล'],['ได้ทันที ไม่ต้องคิดนาน'],['ยังพูดไม่จบอีกฝ่ายก็เก็ตแล้ว'],['เห็นจุดที่คุณมองข้าม']];
 window.playHL=()=>{const d=$('rDesc');if(d&&!d.dataset.hl){const t=d.textContent;const i=t.indexOf(' แต่ลึก ๆ คุณก็มีเชื้อ ');const fmt=s=>E(s).replace(/\*([^*]+)\*/g,'<mark>$1</mark>').replace(/\*/g,'');
  let h='<span class="dp">'+fmt(i<0?t:t.slice(0,i))+'</span>';if(i>=0){const r=t.slice(i+1).match(/^แต่ลึก ๆ คุณก็มีเชื้อ (.+?) อยู่ไม่น้อย (.*)$/);h+='<span class="dp dp2">'+(r?'แต่ลึก ๆ คุณก็มีเชื้อ <mark>'+E(r[1])+'</mark> อยู่ไม่น้อย '+fmt(r[2]):fmt(t.slice(i+1)))+'</span>'}d.innerHTML=h;d.dataset.hl=1}
  document.querySelectorAll('#rRelGrid .rel-def,#rRelGrid .rel-mean').forEach(p=>{if(p.querySelector('mark'))return;let h=p.innerHTML;MK.forEach(([k])=>{h=h.replace(k,'<mark>'+k+'</mark>')});p.innerHTML=h})};
