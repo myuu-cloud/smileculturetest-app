@@ -10,4 +10,4 @@ export default auth((req) => {
   return NextResponse.next();
 });
 
-export const config = { matcher: ["/", "/quiz", "/result", "/admin", "/admin/:path*"] };
+export const config = { matcher: ["/", "/play", "/quiz", "/result", "/admin", "/admin/:path*"] };

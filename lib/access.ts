@@ -9,9 +9,10 @@ export type Decision = { action: "next" | "rewrite" | "redirect" | "forbid"; to?
 
 // pages are served by the single quiz client (/app.html); APIs check again on their own
 export function routeDecision(path: string, email: string | null, admins?: string): Decision {
-  const page = path === "/" || path === "/quiz" || path === "/result" || path === "/admin" || path.startsWith("/admin/");
+  const page = path === "/" || path === "/play" || path === "/quiz" || path === "/result" || path === "/admin" || path.startsWith("/admin/");
   if (!page) return { action: "next" };
-  if (path === "/") return { action: "rewrite", to: "/app.html" };
+  // "/" (intro) and "/play" (public quiz, smileCULTURE's own Cultures, nothing saved) need no sign-in
+  if (path === "/" || path === "/play") return { action: "rewrite", to: "/app.html" };
   if (!email) return { action: "redirect", to: "/?signin=" + encodeURIComponent(path) };
   if (path.startsWith("/admin") && !isAdminEmail(email, admins)) return { action: "redirect", to: "/?denied=1" };
   return { action: "rewrite", to: "/app.html" };

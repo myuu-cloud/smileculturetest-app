@@ -10,6 +10,7 @@ test("admin list is case-insensitive and exact", () => {
 test("route gate", () => {
   assert.deepEqual(routeDecision("/", null, admins), { action: "rewrite", to: "/app.html" });
   assert.equal(routeDecision("/quiz", null, admins).action, "redirect");
+  assert.deepEqual(routeDecision("/play", null, admins), { action: "rewrite", to: "/app.html" });
   assert.equal(routeDecision("/result", null, admins).action, "redirect");
   assert.equal(routeDecision("/quiz", "emp@co.com", admins).action, "rewrite");
   for (const p of ["/admin", "/admin/results", "/admin/settings"]) {
