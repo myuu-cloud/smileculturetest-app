@@ -5071,7 +5071,7 @@ renderHome();
  uid=ME.signedIn?ME.email:null;canEdit=!!ME.isAdmin;isOwner=false;sample=ME.isAdmin?(ME.ai?sampleBridge:manualBridge):null;
  $('adminBtn').hidden=!canEdit;renderAccount();
  const qs=new URLSearchParams(location.search);if(qs.has('denied'))toast('บัญชีนี้ไม่มีสิทธิ์เข้าหน้า Admin');if(qs.has('signin'))toast('เข้าสู่ระบบด้วย Google ก่อนเริ่มทำแบบทดสอบ');
- if(PLAY){$('playCta').hidden=false;{const o=$('rOrg');if(o)o.closest('section').hidden=true}{const f=document.querySelector('#vHome .foot');if(f)f.textContent='เล่นได้โดยไม่ต้องล็อกอิน · ระบบไม่เก็บชื่อหรือคำตอบของคุณ'}try{const d=await(await fetch('/default-team.json')).json();if(d&&Array.isArray(d.cultures)){applyCfg(clone(d));renderHome()}}catch(e){}}else
+ if(PLAY){$('playCta').hidden=false;{const o=$('rOrg');if(o)o.closest('section').hidden=true}{const f=document.querySelector('#vHome .foot');if(f)f.textContent='เล่นได้โดยไม่ต้องล็อกอิน · ระบบไม่เก็บชื่อหรือคำตอบของคุณ'}try{const d=await(await fetch('/play-team.json')).json();if(d&&Array.isArray(d.cultures)){applyCfg(clone(d));renderHome()}}catch(e){}}else
  try{const s=await db.doc('cfg/live').get();if(s.exists){const d=s.data();if(d&&Array.isArray(d.cultures)&&d.cultures.length>=2){applyCfg(clone(d));if(!$('vHome').hidden)renderHome()}}}catch(e){}
  await route();
  if(ME.signedIn&&ls.get('cq-pending')&&location.pathname!=='/result')submitResult();
