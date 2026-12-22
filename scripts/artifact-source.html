@@ -4044,7 +4044,7 @@ let db=null,user=null,sample=null,downloads=null,uid=null,canEdit=false,isOwner=
 const cu=id=>CFG.cultures.find(c=>c.id===id);
 function liveQuestions(){const ids=new Set(CFG.cultures.map(c=>c.id)),N=Math.min(3,Math.max(1,+CFG.perPair||1)),cnt={};return CFG.questions.filter(q=>{const k=pairKey(q.a,q.b);if(!ids.has(q.a)||!ids.has(q.b)||(cnt[k]||0)>=N)return false;cnt[k]=(cnt[k]||0)+1;return true}).map((q,i)=>({...q,id:'q'+i+'_'+pairKey(q.a,q.b)}))}
 let QS=liveQuestions();
-const PER=7;
+const PER=location.pathname==='/play'?999:7;
 const attemptKey=()=>'cq-attempt-'+CFG.version;
 let attempt=null;
 function newAttempt(){const order=QS.map(q=>q.id);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
