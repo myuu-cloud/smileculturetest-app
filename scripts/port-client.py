@@ -377,7 +377,7 @@ async function drawCardPlay(sc){try{await document.fonts.ready}catch(e){}
   font(700,20,B);txt(tag,X+118,by+44,col,'left');font(700,fitFont(x,c.short||c.name,bw-140,28));txt(trunc(x,c.short||c.name,bw-140),X+118,by+82,'#fff','left')})}
  // the hook
  font(800,44,B);txt('แล้วคุณล่ะ ได้การ์ดใบไหน?',cx,H-170,'#fff');
- font(600,28,B);txt('เล่นฟรี ไม่ต้องล็อกอิน · '+(window.SHARE_URL||location.origin+'/play').replace(/^https?:\/\//,''),cx,H-118,GOLD);
+ font(600,28,B);txt('เล่นฟรี ไม่ต้องล็อกอิน',cx,H-118,GOLD);
  return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error('blob')),'image/png'))}
 window.SCENE_SVG=(()=>{const s=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;return{
  minimal:s('<path d="M12 3l1.8 6.2L20 12l-6.2 1.8L12 21l-1.8-7.2L4 12l6.2-2.8z"/>'),
