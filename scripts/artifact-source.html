@@ -4147,7 +4147,7 @@ function renderPart(){
   return`<article class="q stitch" id="card-${id}" data-id="${id}"><div class="qhead"><span>ข้อ ${p*PER+i+1}</span><span class="done" ${v?'':'hidden'}>✓ ตอบแล้ว</span></div>
   <h3>${esc(q.q)}</h3><div class="opts"><button class="opt a" data-side="-1"><b>ก ·</b> ${esc(A)}</button><button class="opt b" data-side="1"><b>ข ·</b> ${esc(B)}</button></div>
   <div class="slider" role="slider" tabindex="0" aria-label="เลือกระหว่าง ก กับ ข" aria-valuemin="-3" aria-valuemax="3"><div class="fill"></div><div class="mid"></div><div class="knob"></div></div>
-  <div class="scale"><span>ก มากๆ</span><span>กลาง = ยังไม่ตอบ</span><span>ข มากๆ</span></div></article>`}).join('');
+  <div class="scale"><span>ก มากๆ</span><span>ตรงกลาง = ยังไม่เลือก</span><span>ข มากๆ</span></div></article>`}).join('');
  $('qList').querySelectorAll('.q').forEach(card=>{wireCard(card);paintCard(card)});
  updateProgress();$('qHint').hidden=true;
  $('prevBtn').disabled=p===0;$('nextBtn').textContent=p===parts()-1?'ดูผลลัพธ์ ✓':'ถัดไป →';
@@ -4220,9 +4220,9 @@ async function showResult(sc,fresh){lastResult=sc;show('vResult');
   return`<div class="brow ${i<2?'top':''}" style="--c:${esc(c.color)}"><span class="nm" title="${esc(c.name)}"><i class="rk">${i+1}</i><b class="nt">${esc(c.name)}</b>${tied?'<em class="eq">เสมอ</em>':''}</span><span class="tr"><span data-w="${sc.pct[id]}"></span></span><span class="pc">${fmtPct(sc.pct[id])}${sc.pts?`<small>${sc.pts[id]}/${sc.full[id]} แต้ม</small>`:''}</span></div>`}).join('');
  requestAnimationFrame(()=>requestAnimationFrame(()=>$('rBars').querySelectorAll('.tr span').forEach(s=>s.style.width=s.dataset.w+'%')));
  const ch=chOf(main);
- $('rDesc').textContent=main.desc+(sub!==main?` และเมื่อผสมกับมุม ${sub.name} คุณยัง${sub.shortDef||''}ไปพร้อมกันด้วย`:'');
+ $('rDesc').textContent=main.desc+(sub!==main?` อีกมุมที่ติดมาจาก ${sub.name} คือ${sub.shortDef||''}`:'');
  $('rStr').innerHTML=(main.strengths||[]).map(x=>`<li>${esc(x)}</li>`).join('');
- $('rWatch').innerHTML=(main.watch||[]).map(x=>`<li>${esc(x)}</li>`).join('')+(low&&low!==main?`<li>ลองฝึกมุม <b>${esc(low.name)}</b> ซึ่งเป็นด้านที่คุณเลือกน้อยที่สุด: ${esc(low.shortDef)}</li>`:'');
+ $('rWatch').innerHTML=(main.watch||[]).map(x=>`<li>${esc(x)}</li>`).join('')+(low&&low!==main?`<li>ด้านที่คุณเลือกน้อยสุดคือ <b>${esc(low.name)}</b> ลองหยิบมาใช้บ้าง เช่น ${esc(low.shortDef)}</li>`:'');
  const nm=id=>esc(cu(id).name);
  const T=sc.tie;$('rTie').hidden=!T;
  if(T){const all=[rank[0],...T.with].map(nm).join(', ').replace(/, ([^,]*)$/,' และ $1');
@@ -4233,8 +4233,8 @@ async function showResult(sc,fresh){lastResult=sc;show('vResult');
   return g<0?`คุณเลือกฝั่ง ${nm(x)}`:g===0?`คุณเลือกสองฝั่งพอ ๆ กัน`:g<=full/3?`คุณเลือก ${m0} แค่นิดเดียว`:g<full?`คุณเลือก ${m0} ค่อนข้างชัด`:`คุณเลือก ${m0} เต็มที่`};
  const card=(id,cls,tag,def,meaning)=>{const c=cu(id),chx=chOf(c);return`<article class="rel ${cls}" style="--c:${esc(c.color)}"><div class="rel-img">${imgOrPh(c)}</div><div class="rel-txt"><span class="rel-tag">${tag}</span><h3>${esc(c.name)}</h3>${whoTxt(chx)?`<p class="rel-who">${esc(whoTxt(chx))}</p>`:''}<p class="rel-def">${def}</p><p class="rel-ev"><span>ในข้อที่ ${m0} เจอ ${nm(id)}</span>${pick(id)}</p><p class="rel-mean">${meaning}</p></div></article>`};
  let html='';
- if(R.buddy)html+=card(R.buddy,'buddy','คู่หู','ค่านิยมที่คุณให้ความสำคัญใกล้เคียงกับตัวหลักที่สุด เวลาต้องเลือกระหว่างสองอย่างนี้ คุณลังเลที่สุด','คนสายนี้คิดคล้ายคุณ คุยกันรู้เรื่อง ทำงานด้วยกันได้ลื่นไหล');
- if(R.rival)html+=card(R.rival,'rival','คู่กัด','ค่านิยมที่คุณยอมปล่อยง่ายที่สุด เวลาต้องเลือกระหว่างสองอย่างนี้ คุณเลือกตัวหลักทันที','คนสายนี้มองต่างจากคุณชัด อาจเห็นไม่ตรงกันบ่อย แต่จะช่วยชี้มุมที่คุณมักมองข้าม');
+ if(R.buddy)html+=card(R.buddy,'buddy','คู่หู','ตัวที่ใกล้กับตัวหลักของคุณที่สุด เจอข้อที่ต้องเลือกระหว่างสองตัวนี้ทีไร คุณลังเลทุกที','คนสายนี้คิดคล้ายคุณ คุยกันไม่กี่คำก็เข้าใจ งานเดินเร็ว');
+ if(R.rival)html+=card(R.rival,'rival','คู่กัด','ตัวที่คุณยอมปล่อยง่ายที่สุด เจอข้อที่ต้องเลือกระหว่างสองตัวนี้ คุณเลือกฝั่งตัวเองแทบทันที','คนสายนี้มองต่างจากคุณชัด อาจเถียงกันบ่อยหน่อย แต่มักเห็นสิ่งที่คุณมองข้าม');
  $('rRel').hidden=!html;$('rRelGrid').innerHTML=html;$('rRelGrid').classList.toggle('one',!(R.buddy&&R.rival));
  $('rHow').innerHTML=`<ul>
   <li>ทั้งคู่หูและคู่กัด ดูจาก<b>ข้อที่ ${m0} เจอกับ Culture อื่นตรง ๆ</b> เท่านั้น แล้วเทียบว่าคุณเอียงไปทาง ${m0} มากแค่ไหน</li>
