@@ -4279,7 +4279,7 @@ $('cardShare').onclick=async()=>{const b=cardBlob;if(!b)return;const f=new File(
 function wrapLines(x,t,w,max){const seg=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(t)].map(s=>s.segment):[...t],L=[];let cur='';
  for(const s of seg){if(x.measureText(cur+s).width>w&&cur.trim()){L.push(cur.trim());cur=s.trimStart();if(L.length===max)break}else cur+=s}
  if(L.length<max&&cur.trim())L.push(cur.trim());else if(L.length===max&&cur.trim())L[max-1]=trunc(x,L[max-1]+'…',w).replace(/……$/,'…');return L}
-async function drawCard(sc){try{await document.fonts.ready}catch(e){}
+async function drawCard(sc){if(location.pathname==='/play'&&typeof drawCardPlay==='function')return drawCardPlay(sc);try{await document.fonts.ready}catch(e){}
  const rank=sc.rank.filter(id=>cu(id)),main=cu(rank[0]),sub=cu(rank[1])||main,W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  const INK='#2d2b28',MUT='#857f78',LINE='#e3dccf',F='"Anuphan","Noto Sans Thai",sans-serif',B='"Noto Sans Thai","Anuphan",sans-serif',cx=W/2;
  const font=(w,s,f=F)=>x.font=`${w} ${s}px ${f}`,txt=(t,X,Y,c,al='center')=>{x.fillStyle=c;x.textAlign=al;x.fillText(t,X,Y)};
@@ -4577,7 +4577,7 @@ function admResults(){const cs=CFG.cultures,ids=new Set(cs.map(c=>c.id));
  <section class="panel"><h2>คะแนนเฉลี่ยแต่ละ Culture ทั้งองค์กร</h2><p class="note" style="margin-bottom:12px">ด้านที่ต่ำสุดคือ Culture ที่องค์กรอาจต้องสื่อสารหรือสร้างกิจกรรมเพิ่ม</p>${bars(cs.slice().sort((a,b)=>avg[b.id]-avg[a.id]),c=>avg[c.id],100,c=>avg[c.id]+'%')}</section>
  ${isOwner?`<div class="row"><button class="btn danger sm" data-act="clearResults">ล้างผลทั้งหมด</button><span class="note">ใช้เมื่อต้องการเริ่มนับรอบใหม่ ย้อนกลับไม่ได้</span></div>`:''}</div>`}
 function scenePickHTML(cur,compact){const L=SCENE_IDS();if(!L.length)return'<p class="note">เบราว์เซอร์นี้แสดงฉาก 3D ไม่ได้</p>';
- return`<div class="scgrid${compact?' sm':''}" role="radiogroup" aria-label="ฉากพื้นหลัง">${L.map(x=>`<button class="sctile${x.id===cur?' on':''}" role="radio" aria-checked="${x.id===cur}" data-scene="${x.id}"><span class="spv" style="--w:${x.pv[0]};--f:${x.pv[1]}"><span class="sic">${x.icon}</span></span><b>${esc(x.th)}</b><small>${esc(x.name)}</small></button>`).join('')}</div>`}
+ return`<div class="scgrid${compact?' sm':''}" role="radiogroup" aria-label="ฉากพื้นหลัง">${L.map(x=>`<button class="sctile${x.id===cur?' on':''}" role="radio" aria-checked="${x.id===cur}" data-scene="${x.id}"><span class="spv" style="--w:${x.pv[0]};--f:${x.pv[1]}"><span class="sic">${(window.SCENE_SVG||{})[x.id]||x.icon}</span></span><b>${esc(x.th)}</b><small>${esc(x.name)}</small></button>`).join('')}</div>`}
 function setDraftScene(id){D().meta=D().meta||{};if((D().meta.scene||'minimal')===id)return false;if(id==='minimal')delete D().meta.scene;else D().meta.scene=id;setDirty(true);return true}
 function admSettings(){const m=D().meta||{};return`<div class="adm-sec">
  <section class="panel"><h2>ฉากพื้นหลังตัวละคร</h2><p class="note" style="margin-bottom:12px">ฉากออฟฟิศรอบตัวละคร ใช้กับรูปหมู่หน้าแรก หน้าผล และสตูดิโอแต่งตัวละคร ของในฉากบางชิ้นเปลี่ยนเป็นสีประจำ Culture ของตัวที่กำลังแสดง</p>${scenePickHTML(m.scene||'minimal')}</section>
