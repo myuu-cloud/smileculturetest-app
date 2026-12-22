@@ -4279,7 +4279,7 @@ $('cardShare').onclick=async()=>{const b=cardBlob;if(!b)return;const f=new File(
 function wrapLines(x,t,w,max){const seg=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(t)].map(s=>s.segment):[...t],L=[];let cur='';
  for(const s of seg){if(x.measureText(cur+s).width>w&&cur.trim()){L.push(cur.trim());cur=s.trimStart();if(L.length===max)break}else cur+=s}
  if(L.length<max&&cur.trim())L.push(cur.trim());else if(L.length===max&&cur.trim())L[max-1]=trunc(x,L[max-1]+'…',w).replace(/……$/,'…');return L}
-async function drawCard(sc){if(location.pathname==='/play'&&typeof drawCardPlay==='function')return drawCardPlay(sc);try{await document.fonts.ready}catch(e){}
+async function drawCard(sc){if(!/^\/admin/.test(location.pathname)&&typeof drawCardPlay==='function')return drawCardPlay(sc);try{await document.fonts.ready}catch(e){}
  const rank=sc.rank.filter(id=>cu(id)),main=cu(rank[0]),sub=cu(rank[1])||main,W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  const INK='#2d2b28',MUT='#857f78',LINE='#e3dccf',F='"Anuphan","Noto Sans Thai",sans-serif',B='"Noto Sans Thai","Anuphan",sans-serif',cx=W/2;
  const font=(w,s,f=F)=>x.font=`${w} ${s}px ${f}`,txt=(t,X,Y,c,al='center')=>{x.fillStyle=c;x.textAlign=al;x.fillText(t,X,Y)};

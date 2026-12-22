@@ -377,7 +377,7 @@ async function drawCardPlay(sc){try{await Promise.all(['500 30px "Noto Sans Thai
   font(700,20,B);txt(tag,X+118,by+44,col,'left');font(700,fitFont(x,c.short||c.name,bw-140,28));txt(trunc(x,c.short||c.name,bw-140),X+118,by+82,'#fff','left')})}
  // the hook
  font(800,44,B);txt('แล้วคุณล่ะ ได้การ์ดใบไหน?',cx,H-170,'#fff');
- font(600,28,B);txt('เล่นฟรี ไม่ต้องล็อกอิน',cx,H-118,GOLD);
+ font(600,28,B);txt(location.pathname==='/play'?'เล่นฟรี ไม่ต้องล็อกอิน':'ลองเล่นแล้วดูว่าคุณเป็นแบบไหน',cx,H-118,GOLD);
  return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error('blob')),'image/png'))}
 if(1){(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Anuphan:wght@400;500;600;700&display=swap';document.head.appendChild(l);const m=document.querySelector('meta[name=theme-color]');if(m)m.content='#262a78';
 addEventListener('load',()=>{const cs=document.getElementById('cardShare');if(!cs)return;cs.textContent='แชร์ลง IG Story / Facebook';
