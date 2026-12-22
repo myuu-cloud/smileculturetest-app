@@ -4310,16 +4310,16 @@ async function drawCard(sc){try{await document.fonts.ready}catch(e){}
  font(500,22,B);const noteL=note?wrapLines(x,note,780,2):[],ext=noteL.length?noteL.length*30+16:0;
  const by=H-(rel.length?720:450)-ext;
  if(main.def){y+=64;font(500,30,B);const n=Math.min(3,Math.floor((by-36-y)/46)+1);if(n>0)wrapLines(x,'“'+main.def+'”',840,n).forEach(l=>{txt(l,cx,y,'#5e5850');y+=46})}
- x.fillStyle='#fff';roundRect(x,110,by,W-220,236+ext,32);x.fill();
- font(700,24,B);txt('คุณเอียงไปทาง Culture ไหน',150,by+50,MUT,'left');
- top3.forEach((id,i)=>{const c=cu(id),yy=by+100+i*48;font(700,24,B);txt(String(i+1),150,yy+9,MUT,'left');font(i?600:700,28,B);const mw=tieAt(i)?240:280,nm=trunc(x,c.short&&x.measureText(c.name).width>mw?c.short:c.name,mw);txt(nm,184,yy+10,i?INK:c.color,'left');if(tieAt(i)){const w=x.measureText(nm).width;font(700,20,B);const pw=x.measureText('เสมอ').width+22;x.fillStyle='#fbf2de';roundRect(x,184+w+12,yy-16,pw,32,16);x.fill();txt('เสมอ',184+w+12+pw/2,yy+7,'#c79a30')}
-  x.fillStyle='#ece6dc';roundRect(x,480,yy-10,300,20,10);x.fill();x.fillStyle=c.color;roundRect(x,480,yy-10,Math.max(20,300*sc.pct[id]/100),20,10);x.fill();font(700,28,B);txt(fmtPct(sc.pct[id]),930,yy+10,INK,'right')});
+ x.fillStyle=PL?'#ffffff17':'#fff';roundRect(x,110,by,W-220,236+ext,32);x.fill();if(PL){x.lineWidth=2;x.strokeStyle='#ffffff33';x.stroke()}
+ font(700,24,B);txt('คุณเอียงไปทาง Culture ไหน',150,by+50,PL?SM:MUT,'left');
+ top3.forEach((id,i)=>{const c=cu(id),yy=by+100+i*48;font(700,24,B);txt(String(i+1),150,yy+9,PL?SM:MUT,'left');font(i?600:700,28,B);const mw=tieAt(i)?240:280,nm=trunc(x,c.short&&x.measureText(c.name).width>mw?c.short:c.name,mw);txt(nm,184,yy+10,PL?(i?'#fff':'#ffd36b'):i?INK:c.color,'left');if(tieAt(i)){const w=x.measureText(nm).width;font(700,20,B);const pw=x.measureText('เสมอ').width+22;x.fillStyle='#fbf2de';roundRect(x,184+w+12,yy-16,pw,32,16);x.fill();txt('เสมอ',184+w+12+pw/2,yy+7,'#c79a30')}
+  x.fillStyle=PL?'#ffffff26':'#ece6dc';roundRect(x,480,yy-10,300,20,10);x.fill();x.fillStyle=c.color;roundRect(x,480,yy-10,Math.max(20,300*sc.pct[id]/100),20,10);x.fill();font(700,28,B);txt(fmtPct(sc.pct[id]),930,yy+10,PL?'#fff':INK,'right')});
  font(500,22,B);noteL.forEach((l,k)=>txt(l,150,by+256+k*30,'#8a6a1f','left'));
- if(rel.length){const cw=(W-220-24)/2,cy=by+260+ext,why={'คู่หู':'คิดคล้ายกัน ทำงานด้วยกันลื่นไหล','คู่กัด':'มองต่าง แต่ช่วยเติมมุมที่คุณมักมองข้าม'};rel.forEach(([id,tag],i)=>{const c=cu(id),X=110+i*(cw+24),tx=X+160,tw0=cw-180;x.fillStyle='#fff';roundRect(x,X,cy,cw,230,32);x.fill();
+ if(rel.length){const cw=(W-220-24)/2,cy=by+260+ext,why={'คู่หู':'คิดคล้ายกัน ทำงานด้วยกันลื่นไหล','คู่กัด':'มองต่าง แต่ช่วยเติมมุมที่คุณมักมองข้าม'};rel.forEach(([id,tag],i)=>{const c=cu(id),X=110+i*(cw+24),tx=X+160,tw0=cw-180;x.fillStyle=PL?'#ffffff17':'#fff';roundRect(x,X,cy,cw,230,32);x.fill();if(PL){x.lineWidth=2;x.strokeStyle='#ffffff33';x.stroke()}
   r=tint(c.color,.13);roundRect(x,X+18,cy+18,124,194,22);x.fill();r();char(c,X+18,cy+28,124,174);
-  font(700,22,B);const tw=x.measureText(tag).width+28;x.fillStyle=i?INK:c.color;roundRect(x,tx,cy+26,tw,38,19);x.fill();txt(tag,tx+tw/2,cy+53,'#fff');
-  font(700,32);const nm=c.short&&x.measureText(c.name).width>tw0?c.short:c.name;font(700,fitFont(x,nm,tw0,32));txt(trunc(x,nm,tw0),tx,cy+108,c.color,'left');
-  font(500,22,B);wrapLines(x,why[tag],tw0,2).forEach((l,k)=>txt(l,tx,cy+150+k*32,'#6f675e','left'))})}
+  font(700,22,B);const tw=x.measureText(tag).width+28;x.fillStyle=PL?(i?'#fff':'#f7b51e'):i?INK:c.color;roundRect(x,tx,cy+26,tw,38,19);x.fill();txt(tag,tx+tw/2,cy+53,PL?'#24267a':'#fff');
+  font(700,32);const nm=c.short&&x.measureText(c.name).width>tw0?c.short:c.name;font(700,fitFont(x,nm,tw0,32));txt(trunc(x,nm,tw0),tx,cy+108,PL?'#fff':c.color,'left');
+  font(500,22,B);wrapLines(x,why[tag],tw0,2).forEach((l,k)=>txt(l,tx,cy+150+k*32,PL?SM:'#6f675e','left'))})}
  font(700,30);txt(CFG.meta.title||'Culture ไหน คือตัวคุณ?',cx,H-170,INK);
  font(500,24,B);txt(window.SHARE_URL?'ลองทำได้ที่ '+window.SHARE_URL.replace(/^https?:\/\//,''):'ลองทำแบบทดสอบแล้วมาเทียบกัน',cx,H-128,MUT);
  return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error('blob')),'image/png'))}
