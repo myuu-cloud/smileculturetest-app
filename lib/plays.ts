@@ -35,6 +35,24 @@ export function parsePlays(rows: string[][]): Play[] {
   return [...latest.values()];
 }
 
+// A team's name is a row of its own ("t-<team>"); the newest one wins. parsePlays skips these rows, they are nobody's play.
+export function teamName(rows: string[][], team: string) {
+  if (!team) return "";
+  for (let i = rows.length - 1; i > 0; i--) if (rows[i][0] === "t-" + team && rows[i][5]) return rows[i][5];
+  return "";
+}
+// only someone already on the board can name it: the request must carry that person's own full play id
+export function validateTeamName(b: unknown, list: Play[]): { team: string; name: string } | string {
+  const o = (b && typeof b === "object" ? b : {}) as Record<string, unknown>, name = cleanName(o.teamName);
+  if (typeof o.team !== "string" || !TEAM.test(o.team)) return "team required";
+  if (!name) return "name required";
+  if (!list.some((p) => p.team === o.team && p.play_id === o.playId)) return "not in this team";
+  return { team: o.team, name };
+}
+export async function saveTeamName(store: Store, t: { team: string; name: string }, now = new Date()) {
+  await store.append(PLAY_TAB, [["t-" + t.team, now.toISOString(), "", "", t.team, t.name]]);
+}
+
 export function playStats(list: Play[], team = "") {
   const byMain: Record<string, number> = Object.fromEntries(PLAY_IDS.map((id) => [id, 0]));
   const plays = list.filter((p) => !isSeat(p));
