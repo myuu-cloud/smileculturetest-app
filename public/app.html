@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>(function(){var p=location.pathname;if(!/^\/admin/.test(p)){var h=document.documentElement;h.classList.add("play","boot");setTimeout(function(){h.classList.remove("boot")},2500)}})()</script><style>html.boot #hTitle,html.boot #hSub,html.boot #vHome .facts,html.boot #startBtn{visibility:hidden}html.play,html.play body{background:#262a78;overflow-x:hidden;overflow-x:clip;max-width:100%}html.play #vQuiz,html.play #qList{overflow-x:clip}</style><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>(function(){var p=location.pathname,h=document.documentElement;if(!/^\/admin/.test(p)){h.classList.add("play","boot");setTimeout(function(){h.classList.remove("boot")},12000)}if(p!=="/"&&p!=="/play"){h.classList.add("wait");h.dataset.wait=/^\/admin/.test(p)?"กำลังเปิดหน้า Admin":p==="/result"?"กำลังเปิดผลของคุณ":"กำลังเตรียมคำถาม";setTimeout(function(){if(h.classList.contains("wait"))h.dataset.wait="นานกว่าปกตินิดหนึ่ง ถ้ายังไม่ขึ้น ลองรีเฟรชอีกครั้ง"},12000)}})()</script><style>html.wait,html.wait body{background:#262a78!important}html.wait body>*{visibility:hidden!important}html.wait body{height:100vh;overflow:hidden!important}html.wait::before{content:"";position:fixed;z-index:999;left:50%;top:44%;width:44px;height:44px;margin:-22px;box-sizing:border-box;border-radius:50%;border:4px solid #ffffff2e;border-top-color:#f7b51e;animation:wSpin .9s linear infinite!important}html.wait::after{content:attr(data-wait);position:fixed;z-index:999;left:24px;right:24px;top:calc(44% + 40px);text-align:center;color:#fff;font:500 16px/1.5 Anuphan,"Noto Sans Thai",system-ui,sans-serif}@keyframes wSpin{to{transform:rotate(360deg)}}html.boot #hTitle,html.boot #hSub,html.boot #vHome .facts,html.boot #startBtn{visibility:hidden}html.play,html.play body{background:#262a78;overflow-x:hidden;overflow-x:clip;max-width:100%}html.play #vQuiz,html.play #qList{overflow-x:clip}</style><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>ในทีมนี้ คุณคือมนุษย์ออฟฟิศแบบไหน? · smileCULTURE</title>
 <meta name="description" content="ห้าโมงเย็นวันศุกร์ หัวหน้าทักมาขอไฟล์ คุณตอบยังไง? 28 สถานการณ์ในออฟฟิศ 4 นาที แล้วรู้ว่าตัวเองเป็นสายไหน คู่หูคือใคร คู่กัดคือใคร">
@@ -6,7 +6,7 @@
 <meta property="og:title" content="ในทีมนี้ คุณคือมนุษย์ออฟฟิศแบบไหน?">
 <meta property="og:description" content="ห้าโมงเย็นวันศุกร์ หัวหน้าทักมาขอไฟล์ คุณตอบยังไง? เล่น 4 นาที แล้วมาเทียบกับทีมว่าใครเป็นสายไหน">
 <meta property="og:image" content="https://smileculturetest-app.vercel.app/share-v2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f0ede8">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#262a78">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -436,7 +436,7 @@ details.cvr .chev{color:var(--muted);font-size:12px}details.cvr[open] .chev{tran
  <div class="home-hero wrap-wide"><header class="home-top">
   <div class="brandrow"><span id="hBrand"><img src="/logo.png" alt="smileCULTURE" style="height:26px;width:auto;display:block"></span><span class="row"><button id="adminBtn" class="btn quiet sm" hidden>⚙ หน้า Admin สำหรับ HR</button></span></div>
   <div id="acct" class="acct" aria-live="polite"></div>
-  <h1 class="display" id="hTitle">Culture ไหน คือตัวคุณ?</h1>
+  <h1 class="display" id="hTitle">ในทีมนี้ คุณคือมนุษย์ออฟฟิศแบบไหน?</h1>
   <p class="lede" id="hSub"></p>
   <ul class="facts"><li id="fCount">28 ข้อ</li><li id="fTime">ราว 4 นาที</li></ul>
   <div class="cta-row"><button id="startBtn" class="btn primary lg">เริ่มทำแบบทดสอบ</button><button id="lastBtn" class="btn quiet" hidden>ดูผลล่าสุดของคุณ</button></div>
@@ -5388,7 +5388,7 @@ renderHome();
  const qs=new URLSearchParams(location.search);if(qs.has('denied'))toast('บัญชีนี้ไม่มีสิทธิ์เข้าหน้า Admin');if(qs.has('signin'))toast('เข้าสู่ระบบด้วย Google ก่อนเริ่มทำแบบทดสอบ');
  if(PLAY){$('playCta').hidden=false;{const o=$('rOrg');if(o)o.closest('section').hidden=true}{const f=document.querySelector('#vHome .foot');if(f)f.textContent='ไม่ต้องล็อกอิน · เราเก็บแค่ผลว่าได้ตัวไหน ไว้นับสถิติ'}try{const d=await(await fetch('/play-team.json')).json();if(d&&Array.isArray(d.cultures)){applyCfg(clone(d));renderHome()}}catch(e){}}else
  try{const s=await db.doc('cfg/live').get();if(s.exists){const d=s.data();if(d&&Array.isArray(d.cultures)&&d.cultures.length>=2){applyCfg(clone(d));if(!$('vHome').hidden)renderHome()}}}catch(e){}
- await route();
+ try{await route()}finally{document.documentElement.classList.remove('wait')}
  if(ME.signedIn&&ls.get('cq-pending')&&location.pathname!=='/result')submitResult();
  if(!$('vResult').hidden)$('saveCard').hidden=!downloads;
 })();
