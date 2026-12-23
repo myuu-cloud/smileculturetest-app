@@ -525,7 +525,7 @@ cultures:[
   def:'ทำงานรวดเร็ว คล่องตัว และทันต่อสถานการณ์ ตัดสินใจและลงมือทำอย่างเหมาะสม ลดขั้นตอนที่ไม่จำเป็น โดยยังคงคุณภาพของงาน',shortDef:'คิดไว ทำไว คล่องตัว และทันต่อสถานการณ์',nick:'นักลุยสายฟ้าแลบ',
   desc:'คุณคิดไว ตัดสินใจไว และลงมือทันที ชอบตัดขั้นตอนที่ไม่จำเป็น จัดลำดับความสำคัญเก่ง และส่งงานทันเวลาโดยยังรักษาคุณภาพ ทีมจึงเดินหน้าได้เร็วเมื่อมีคุณ',
   strengths:['ตัดสินใจได้แม้ข้อมูลยังไม่ครบ','จัดลำดับความสำคัญเก่ง','ทำให้งานเดินหน้าไม่สะดุด'],watch:['ชะลอเช็กรายละเอียดก่อนส่งงานสำคัญ','รอให้ทีมตามทันก่อนวิ่งต่อ']},
- {id:'values',name:'Values to Other',short:'Values',char:'values',color:'#2e9e5b',
+ {id:'values',name:'Values to others',short:'Values',char:'values',color:'#2e9e5b',
   def:'สร้างคุณค่าให้ผู้อื่น คิดถึงประโยชน์ที่ลูกค้า เพื่อนร่วมงาน ทีม และองค์กรจะได้รับ พร้อมช่วยเหลือและส่งมอบสิ่งที่มีคุณค่า',shortDef:'สร้างคุณค่าและประโยชน์ให้กับผู้อื่น',nick:'ผู้ส่งต่อคุณค่า',
   desc:'คุณเริ่มคิดจากคำถามว่า "สิ่งนี้ช่วยใครได้บ้าง" ทั้งลูกค้า เพื่อนร่วมงาน และองค์กร คุณพร้อมแบ่งปันความรู้ ช่วยเหลือโดยไม่ต้องรอให้ขอ และอยากให้ทุกคนเติบโตไปด้วยกัน',
   strengths:['มองจากมุมของผู้รับเสมอ','แบ่งปันความรู้และช่วยเหลือเป็นนิสัย','สร้างความไว้ใจระยะยาวกับคนรอบตัว'],watch:['ระวังรับงานคนอื่นจนงานตัวเองช้า','ฝึกปฏิเสธอย่างสุภาพเมื่อจำเป็น']},
@@ -4317,7 +4317,7 @@ async function drawCard(sc){if(!/^\/admin/.test(location.pathname)&&typeof drawC
   tags.forEach((t,i)=>{x.fillStyle='#fff';roundRect(x,X,y,ws[i],50,25);x.fill();x.lineWidth=2;x.strokeStyle=LINE;x.stroke();txt(t,X+ws[i]/2,y+34,INK);X+=ws[i]+14});y+=50}
  // top 3 + buddy/rival, anchored to the bottom so they stay above the Story reply bar
  const R=relationsOf(sc,rank),rel=[[R.buddy,'คู่หู'],[R.rival,'คู่กัด']].filter(p=>p[0]&&cu(p[0]));
- const top3=rank.slice(0,3),tieAt=i=>i>0&&sc.pct[top3[i-1]]===sc.pct[top3[i]]&&(!sc.pts||sc.pts[top3[i-1]]===sc.pts[top3[i]]),sn=c=>c.short||c.name;
+ const top3=rank.slice(0,3),tieAt=i=>i>0&&sc.pct[top3[i-1]]===sc.pct[top3[i]]&&(!sc.pts||sc.pts[top3[i-1]]===sc.pts[top3[i]]),sn=c=>c.name||c.short;
  let note='';if(tieAt(1)&&sc.tie){const T=sc.tie,o=andList(T.with.map(id=>sn(cu(id)))),m=sn(main);note=`${m} ได้คะแนนเท่ากับ ${o} `+(T.by==='h2h'?`แต่ในข้อที่เจอกันตรง ๆ คุณเลือก ${m} มากกว่า จึงเป็นตัวหลัก`:T.by==='s3'?`แต่คุณเลือก ${m} แบบ "มากๆ" บ่อยกว่า จึงเป็นตัวหลัก`:T.by==='s2'?`แต่คุณเลือก ${m} แบบมั่นใจบ่อยกว่า จึงเป็นตัวหลัก`:'ทุกเกณฑ์ คุณจึงเป็นทั้งสองแบบพอ ๆ กัน')}
  else if(hearts.length>1)note=`${andList(hearts.map(sn))} ได้คะแนนเท่ากัน จึงเป็นหัวใจรองของคุณทั้งคู่`;
  font(500,22,B);const noteL=note?wrapLines(x,note,780,2):[],ext=noteL.length?noteL.length*30+16:0;
@@ -4372,7 +4372,7 @@ function admCultures(){const cs=D().cultures,np=cs.length*(cs.length-1)/2,N=perP
  ${cs.map((c,i)=>`<details class="cc" style="--c:${esc(c.color)}" data-i="${i}"><summary><span class="cdot">${thumb(c)?`<img src="${thumb(c)}" alt="">`:esc(initialOf(c))}</span><div><b>${esc(c.name||c.nameTh||'Culture ใหม่')}${c.nameTh&&c.nameTh!==c.name?` <span class="thn">${esc(c.nameTh)}</span>`:''}</b><small>${esc(c.shortDef||c.def||'ยังไม่มีความหมาย')}</small></div><span class="chev">▾</span></summary>
  <div class="cc-body">
   <div class="fgrid"><div class="field"><label for="c${i}-name">ชื่อ Culture (อังกฤษ หรือชื่อหลัก)</label><input id="c${i}-name" data-f="name" value="${esc(c.name)}"></div><div class="field"><label for="c${i}-nameTh">ชื่อ Culture (ไทย)</label><input id="c${i}-nameTh" data-f="nameTh" value="${esc(c.nameTh||'')}"></div></div>
-  <div class="fgrid"><div class="field"><label for="c${i}-short">ชื่อสั้น (ปุ่ม การ์ด และชื่อไฟล์)</label><input id="c${i}-short" data-f="short" value="${esc(c.short)}" placeholder="${esc(c.name)}"></div><div class="field"><label for="c${i}-subs">Subculture (ไม่บังคับ คั่นด้วย , ; หรือ |)</label><input id="c${i}-subs" data-f="subs" value="${esc((c.subs||[]).join(', '))}"></div></div>
+  <div class="fgrid"><div class="field"><label for="c${i}-short">ชื่อสั้น (ใช้ตั้งชื่อไฟล์การ์ด)</label><input id="c${i}-short" data-f="short" value="${esc(c.short)}" placeholder="${esc(c.name)}"></div><div class="field"><label for="c${i}-subs">Subculture (ไม่บังคับ คั่นด้วย , ; หรือ |)</label><input id="c${i}-subs" data-f="subs" value="${esc((c.subs||[]).join(', '))}"></div></div>
   <div class="field"><label for="c${i}-tags">Hashtag (ไม่บังคับ ช่วยให้ AI เข้าใจความหมาย)</label><input id="c${i}-tags" data-f="tags" value="${esc(tagsTxt(c.tags))}" placeholder="#OneTeam #CustomerFirst"></div>
   <div class="field"><label for="c${i}-def">Definition (ใช้สร้างคำถาม และแสดงในหน้าผล)</label><textarea id="c${i}-def" data-f="def">${esc(c.def)}</textarea></div>
   <div class="fgrid"><div class="field"><label for="c${i}-shortDef">Definition แบบสั้น</label><input id="c${i}-shortDef" data-f="shortDef" value="${esc(c.shortDef)}"></div><div class="field"><label for="c${i}-color">สีประจำ</label><input id="c${i}-color" type="color" data-f="color" value="${esc(c.color)}"></div></div>
@@ -4384,7 +4384,7 @@ function admCultures(){const cs=D().cultures,np=cs.length*(cs.length-1)/2,N=perP
  </div></details>`).join('')}
  ${cs.length<MAX_C?`<button class="btn quiet" id="addCulture">+ เพิ่ม Culture</button>`:''}
  <p class="next-step">เสร็จแล้ว ไปต่อที่ <button class="link" data-goto="chars">ขั้นที่ 2 สร้างตัวละคร →</button></p></div>`}
-const initialOf=c=>(String(c.short||c.name||'?').trim().charAt(0)||'?').toUpperCase();
+const initialOf=c=>(String(c.name||c.short||'?').trim().charAt(0)||'?').toUpperCase();
 const CULT_COLORS=['#4fa3e0','#ff7a1a','#2c3e6b','#3fae8a','#d9467c','#1f6bff','#2e9e5b','#9762cc'];
 function nextColor(){const used=new Set(D().cultures.map(c=>String(c.color).toLowerCase()));return[...CULT_COLORS,...EXTRA_COLORS].find(x=>!used.has(x))||EXTRA_COLORS[D().cultures.length%EXTRA_COLORS.length]}
 const uid8=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -4587,7 +4587,7 @@ function admResults(){const cs=CFG.cultures,ids=new Set(cs.map(c=>c.id));
  rows.forEach(r=>{counts[r.main]++;cs.forEach(c=>avg[c.id]+=(r.pct&&r.pct[c.id])||0)});cs.forEach(c=>avg[c.id]=Math.round(avg[c.id]/n));
  const top=cs.slice().sort((a,b)=>counts[b.id]-counts[a.id])[0],maxC=Math.max(...cs.map(c=>counts[c.id]),1);
  const bars=(arr,val,max,fmt)=>`<div class="bars">${arr.map(c=>`<div class="brow" style="--c:${esc(c.color)}"><span class="nm">${esc(c.name)}</span><span class="tr"><span style="width:${val(c)/max*100}%"></span></span><span class="pc">${fmt(c)}</span></div>`).join('')}</div>`;
- return`<div class="adm-sec"><div class="kpis"><div class="kpi"><b>${n}</b><span>คนทำแบบทดสอบ (นับผลล่าสุดคนละ 1)</span></div><div class="kpi"><b>${wk}</b><span>ทำในช่วง 7 วันที่ผ่านมา</span></div><div class="kpi"><b style="color:${esc(top.color)}">${esc(top.short||top.name)}</b><span>ตัวละครหลักที่พบมากที่สุด</span></div></div>
+ return`<div class="adm-sec"><div class="kpis"><div class="kpi"><b>${n}</b><span>คนทำแบบทดสอบ (นับผลล่าสุดคนละ 1)</span></div><div class="kpi"><b>${wk}</b><span>ทำในช่วง 7 วันที่ผ่านมา</span></div><div class="kpi"><b style="color:${esc(top.color)}">${esc(top.name||top.short)}</b><span>ตัวละครหลักที่พบมากที่สุด</span></div></div>
  <section class="panel"><h2>ตัวละครหลักของพนักงาน</h2>${bars(cs.slice().sort((a,b)=>counts[b.id]-counts[a.id]),c=>counts[c.id],maxC,c=>counts[c.id]+' คน')}</section>
  <section class="panel"><h2>คะแนนเฉลี่ยแต่ละ Culture ทั้งองค์กร</h2><p class="note" style="margin-bottom:12px">ด้านที่ต่ำสุดคือ Culture ที่องค์กรอาจต้องสื่อสารหรือสร้างกิจกรรมเพิ่ม</p>${bars(cs.slice().sort((a,b)=>avg[b.id]-avg[a.id]),c=>avg[c.id],100,c=>avg[c.id]+'%')}</section>
  ${isOwner?`<div class="row"><button class="btn danger sm" data-act="clearResults">ล้างผลทั้งหมด</button><span class="note">ใช้เมื่อต้องการเริ่มนับรอบใหม่ ย้อนกลับไม่ได้</span></div>`:''}</div>`}
@@ -4701,7 +4701,7 @@ function closeEditor(){if(ADM.edInst){if(live.list[0]===ADM.edInst)stopStage();l
 function admChars(){const cs=D().cultures,withC=cs.map((c,i)=>[c,i]).filter(([c])=>hasChar(c)),without=cs.map((c,i)=>[c,i]).filter(([c])=>!hasChar(c));
  if(!liveEng)return'<p class="empty">เบราว์เซอร์นี้แสดงภาพ 3D ไม่ได้ จึงสร้างตัวละครไม่ได้ ลองเปิดด้วย Chrome, Edge หรือ Safari</p>';
  if(!cs.length)return`<p class="empty">ยังไม่มี Culture <button class="link" data-goto="cultures">ไปขั้นที่ 1 กำหนด Culture ก่อน</button></p>`;
- const nm=c=>esc(c.short||c.name||'Culture ใหม่');
+ const nm=c=>esc(c.name||c.short||'Culture ใหม่');
  const opts=(cur)=>cs.map((c,k)=>`<option value="${k}" ${k===cur?'selected':''}>${nm(c)}${k!==cur&&hasChar(c)?' (สลับตัวละคร)':''}</option>`).join('');
  return`<div class="adm-sec"><p class="adm-intro"><b>ขั้นที่ 2</b> สร้างตัวละครให้ Culture ที่กำหนดไว้ ตัวละครหนึ่งตัวต่อหนึ่ง Culture กดที่ตัวละครเพื่อเปิดสตูดิโอ แต่งหน้าตา ตั้งชื่อ และตำแหน่ง</p>
  ${sample?`<section class="panel aich"><h2>✦ ให้ AI ออกแบบตัวละคร</h2><p class="note">AI อ่าน Definition ของแต่ละ Culture แล้วเลือกรูปร่าง ทรงผม ชุด ของในมือ ท่าทาง ตั้งชื่อและตำแหน่งให้ ไม่ซ้ำกับตัวที่มีอยู่ ระบบเกลี่ยเพศหญิงชายและสีผิวให้ทั้งทีมหลากหลายอัตโนมัติ ได้แล้วกดที่ตัวละครเพื่อแต่งต่อได้ทุกส่วน</p>
@@ -4720,7 +4720,7 @@ function createCharFor(i){const cs=D().cultures,c=cs[i];if(!c||hasChar(c))return
  if(free){c.char=free.id;delete c.look}else{const a=autoChar(c);c.char=a.char;c.look=clone(a.look)}
  setDirty(true);openStudio(i);setInfoOpen(true)}
 function moveChar(from,to){const cs=D().cultures,A=cs[from],B=cs[to];if(!A||!B||from===to)return;const a={},b={};CHAR_KEYS.forEach(k=>{a[k]=A[k];b[k]=B[k]});
- CHAR_KEYS.forEach(k=>{if(hasChar(B)){A[k]=b[k]}else delete A[k];B[k]=a[k]});if(!hasChar(A))A.char='';setDirty(true);renderAdmin();toast(`ย้ายตัวละครไปที่ ${B.short||B.name} แล้ว`)}
+ CHAR_KEYS.forEach(k=>{if(hasChar(B)){A[k]=b[k]}else delete A[k];B[k]=a[k]});if(!hasChar(A))A.char='';setDirty(true);renderAdmin();toast(`ย้ายตัวละครไปที่ ${B.name||B.short} แล้ว`)}
 function removeChar(i){const c=D().cultures[i];CHAR_KEYS.forEach(k=>delete c[k]);c.char='';setDirty(true);renderAdmin()}
 // ---------- AI: design a character from the culture definition (picks only options the engine really has)
 const AI_COLOR_KEYS=[['hair','สีผม'],['pants','สีกางเกง / กระโปรง'],['eye','สีตา'],['blush','สีแก้ม'],['shoe','สีรองเท้า']];
@@ -4752,7 +4752,7 @@ function offerCats(K,tk){const poseLeft=(K.cats.find(c=>c.cat==='pose')||{opts:[
  return K.cats.map(c=>({...c,opts:c.opts.filter(([id,,t])=>{t=t||{};if(t.o==='off')return false;const k=c.cat+':'+id;
   if(tk.sig.has(k)||tk.one.has(k))return false;if(c.cat==='pose'&&poseLeft>=3&&tk.pose.has(id))return false;if(c.cat==='pet'&&tk.pets>=2&&id!=='none')return false;return true})}))}
 function aiCharPrompt(cu,K,used,others,plan,cats){
- const lst=others.map(c=>{const st=(c.look&&c.look.style)||{},sk=SKIN_SET.find(x=>x[0]===skinOf(c)),sg=sigOf(c);return`- ${c.charName||'(ไม่มีชื่อ)'} (${GENDER_TXT[genderOf(c)]||'ไม่ระบุเพศ'}) ของ ${c.short||c.name}: ${sk?sk[1]+', ':''}ผม ${st.hair||'เดิม'} สี ${(c.look&&c.look.over&&c.look.over.hair)||'เดิม'}, ${st.look?'ลุค '+st.look+', ':''}เสื้อ ${st.top||st.onePiece||'เดิม'}, ถือ ${st.prop||'เดิม'}, ท่า ${st.pose||'เดิม'}${sg?`, ของประจำตัว ${sg.cat}:${sg.id}`:''}`}).join('\n')||'- ยังไม่มี';
+ const lst=others.map(c=>{const st=(c.look&&c.look.style)||{},sk=SKIN_SET.find(x=>x[0]===skinOf(c)),sg=sigOf(c);return`- ${c.charName||'(ไม่มีชื่อ)'} (${GENDER_TXT[genderOf(c)]||'ไม่ระบุเพศ'}) ของ ${c.name||c.short}: ${sk?sk[1]+', ':''}ผม ${st.hair||'เดิม'} สี ${(c.look&&c.look.over&&c.look.over.hair)||'เดิม'}, ${st.look?'ลุค '+st.look+', ':''}เสื้อ ${st.top||st.onePiece||'เดิม'}, ถือ ${st.prop||'เดิม'}, ท่า ${st.pose||'เดิม'}${sg?`, ของประจำตัว ${sg.cat}:${sg.id}`:''}`}).join('\n')||'- ยังไม่มี';
  const bases=K.bases.map((b,n)=>`${b.id} (แบบที่ ${n+1}${b.dress?', ใส่เดรส':b.skirt?', ใส่กระโปรง':''}${used.has(b.id)?', มีคนใช้แล้ว':''})`).join(', ');
  const list=cats.filter(c=>c.opts.length).map(c=>`${c.cat}${c.multi?' [array 0-1 ชิ้น]':''} (${c.label})${c.note?' {เตือนทั้งหมวด: '+c.note+'}':''}: `+c.opts.map(([id,l,t])=>`${id}=${l}${tagTxt(t||{})}`).join(', ')).join('\n');
  const cols=AI_COLOR_KEYS.map(([k,l])=>`${k} (${l}) เช่น ${(k==='hair'?HAIR_NATURAL:K.colors[k]).join(' ')}`).join('\n');
@@ -4818,7 +4818,7 @@ async function aiDesignChar(i,pending=new Set()){const cs=D().cultures,cu=cs[i],
  const r=await sample.json(aiCharPrompt(cu,K,used,others,plan,cats),{cache:false});
  if(!applyAiChar(cu,r,K,used,plan,cats))throw{code:'bad'};setDirty(true);return cu}
 const aiCharErr=e=>e&&e.code==='nodef'?'ใส่ชื่อและ Definition ของ Culture นี้ก่อน (ขั้นที่ 1)':e&&e.code==='bad'?'AI ตอบไม่ครบ ลองกดอีกครั้ง':sampleErr(e);
-async function aiDesignMany(list0){if(ADM.aiBusy||!list0.length)return;const nm=i=>{const c=D().cultures[i];return c.short||c.name||'Culture ลำดับที่ '+(i+1)};
+async function aiDesignMany(list0){if(ADM.aiBusy||!list0.length)return;const nm=i=>{const c=D().cultures[i];return c.name||c.short||'Culture ลำดับที่ '+(i+1)};
  const skip=list0.filter(i=>{const c=D().cultures[i];return!c.name||!String(c.def||'').trim()}),list=list0.filter(i=>!skip.includes(i));
  const skipTxt=skip.length?`ข้าม ${skip.map(nm).join(', ')} เพราะยังไม่มีชื่อหรือ Definition (ใส่ในขั้นที่ 1 ก่อน)`:'';
  if(!list.length){ADM.aiSt=skipTxt;renderAdmin();return}ADM.aiBusy=true;let done=0;const fails=[];
@@ -4835,7 +4835,7 @@ function wireChars(){const body=$('admBody');
  const redo=body.querySelector('[data-act=aiRedo]');if(redo)armButton(redo,'กดอีกครั้ง ตัวละครทุกตัวจะถูกแทนที่',()=>aiDesignMany(D().cultures.map((c,i)=>[c,i]).filter(([c])=>hasChar(c)).map(([,i])=>i)));
  body.querySelectorAll('[data-ai]').forEach(b=>armButton(b,'กดอีกครั้ง ตัวเดิมจะถูกแทนที่',()=>aiDesignMany([+b.dataset.ai])))}
 function openStudio(i){if(!liveEng)return;ADM.edI=i;ADM.edMotion=ADM.edMotion||'story';$('vStudio').hidden=false;document.documentElement.classList.add('studio-open');
- $('stCast').innerHTML=D().cultures.map((c,k)=>hasChar(c)?`<button data-i="${k}" style="--b:${esc(c.color)}">${esc(c.short||c.name||'Culture '+(k+1))}</button>`:'').join('');
+ $('stCast').innerHTML=D().cultures.map((c,k)=>hasChar(c)?`<button data-i="${k}" style="--b:${esc(c.color)}">${esc(c.name||c.short||'Culture '+(k+1))}</button>`:'').join('');
  $('stCast').querySelectorAll('button').forEach(b=>b.onclick=()=>{ADM.edI=+b.dataset.i;loadStudioChar()});
  setPaintOpen(ADM.paintOpen!==false);syncPaintingClass();loadStudioChar()}
 function closeStudio(){openStScene(false);closeEditor();$('stInfo').hidden=true;$('stInfoBtn').classList.remove('on');$('vStudio').hidden=true;$('vStudio').classList.remove('painting');document.documentElement.classList.remove('studio-open');if(!$('vAdmin').hidden&&ADM.tab==='chars')renderAdmin()}
