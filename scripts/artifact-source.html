@@ -4054,9 +4054,11 @@ const saveAttempt=()=>ls.set(attemptKey(),attempt);
 
 // ================= engines & thumbnails =================
 let liveEng=null,thumbEng=null;const liveCanvas=document.createElement('canvas'),thumbCanvas=document.createElement('canvas');
-try{liveEng=makeFelt(liveCanvas);thumbEng=makeFelt(thumbCanvas)}catch(e){console.error(e);liveEng=thumbEng=null}
+try{liveEng=makeFelt(liveCanvas)}catch(e){console.error(e);liveEng=null}
+// the portrait engine is built on first use: compiling a second copy of the shader held up the first screen
+let thumbTried=false;function thumbReady(){if(!thumbTried){thumbTried=true;if(liveEng)try{thumbEng=makeFelt(thumbCanvas)}catch(e){console.error(e)}}return thumbEng}
 const thumbCache=new Map();
-function thumb(c,w=168,h=212){if(!thumbEng||!c)return'';const look=lookFor(c),key=effChar(c)+JSON.stringify(look)+w+'x'+h;if(thumbCache.has(key))return thumbCache.get(key);
+function thumb(c,w=168,h=212){if(!c||!thumbReady())return'';const look=lookFor(c),key=effChar(c)+JSON.stringify(look)+w+'x'+h;if(thumbCache.has(key))return thumbCache.get(key);
  try{const inst=thumbEng.make(effChar(c),look);thumbEng.render([inst],{w,h,dpr:2,t:1.3,motion:'idle',yaw:.22,pitch:.05,zoom:10.2,ty:2.62});const url=thumbCanvas.toDataURL('image/png');thumbCache.set(key,url);return url}catch(e){console.error(e);return''}}
 function imgOrPh(c,cls=''){const u=thumb(c);return u?`<img src="${u}" alt="${esc(c.name)}" class="${cls}">`:`<div class="ph ${cls}"></div>`}
 
@@ -4110,6 +4112,14 @@ const VIEWS=['vHome','vQuiz','vResult','vAdmin'];
 function show(v){VIEWS.forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0);if(v!=='vAdmin'){stopAdminLive();if(!$('vStudio').hidden)closeStudio();else closeEditor()}}
 
 // ---------- home
+// text and buttons first; the 3D cast is built one character at a time right after, so the page answers taps at once
+let homeRun=0,homeWarm=false;
+function homeCast(){const run=++homeRun,list=CFG.cultures,make=c=>liveEng.make(effChar(c),lookFor(c)),host=$('homeStage');
+ const put=()=>{mountStage(host,'group',list.map(make),'idle');live.accs=list.map(c=>c.color);live.onCycle(0)};
+ if(homeWarm)return put();
+ let i=0;const step=()=>{if(run!==homeRun||$('vHome').hidden)return;if(i<list.length){make(list[i++]);setTimeout(step,0)}else{homeWarm=true;host.classList.add('cast-in');put()}};setTimeout(step,50)}
+// portraits for the quiz and result, drawn one by one while the player reads
+function warmThumbs(){let i=0;const step=()=>{const c=CFG.cultures[i++];if(!c)return;if(!document.hidden)thumb(c);setTimeout(step,250)};setTimeout(step,1500)}
 function renderHome(){
  document.documentElement.style.setProperty('--accent','var(--brand)');
  const m=CFG.meta||{};$('hBrand').textContent=m.brand||'';$('hTitle').textContent=m.title||'';$('hSub').textContent=m.sub||'';
@@ -4119,14 +4129,13 @@ function renderHome(){
  $('startBtn').textContent=answered?`ทำต่อ (ตอบแล้ว ${answered}/${n})`:`เริ่มทำแบบทดสอบ (${n} ข้อ)`;
  $('resetBtn').hidden=!answered;
  const last=ls.get('cq-last');$('lastBtn').hidden=!(last&&last.v===CFG.version);
- $('castGrid').innerHTML=CFG.cultures.map(c=>{const ch=chOf(c);return`<article class="cast-card" style="--c:${esc(c.color)}">${imgOrPh(c)}<div><h3>${esc(c.name)}</h3><p class="nick">${esc(c.nick)}</p><p class="sd">${esc(c.shortDef)}</p><p class="who">${esc(whoTxt(ch))}</p></div></article>`}).join('');
- const insts=liveEng?CFG.cultures.map(c=>liveEng.make(effChar(c),lookFor(c))):[];
+ if(!document.documentElement.classList.contains('play'))$('castGrid').innerHTML=CFG.cultures.map(c=>{const ch=chOf(c);return`<article class="cast-card" style="--c:${esc(c.color)}">${imgOrPh(c)}<div><h3>${esc(c.name)}</h3><p class="nick">${esc(c.nick)}</p><p class="sd">${esc(c.shortDef)}</p><p class="who">${esc(whoTxt(ch))}</p></div></article>`}).join('');
  live.onCycle=(i,feat)=>{const c=CFG.cultures[i];if(!c)return;const ch=chOf(c);$('homeCap').style.setProperty('--c',c.color);
   $('homeCap').innerHTML=feat?`<b>${esc(c.name)}</b><span>${esc([c.nick,whoTxt(ch)].filter(Boolean).join(' · '))}</span><span class="capdef">${esc(c.shortDef)}</span><button class="link" id="capBack">← กลับไปดูทั้งกลุ่ม</button>`
    :`<b>${esc(c.name)}</b><span>${esc([c.nick,ch.name].filter(Boolean).join(' · '))}</span><span class="caphint">แตะที่ตัวละครเพื่อดูใกล้ ๆ</span>`;
   const bk=$('capBack');if(bk)bk.onclick=unfeature};
  $('homeCap').textContent='';
- if(liveEng){mountStage($('homeStage'),'group',insts,'idle');live.accs=CFG.cultures.map(c=>c.color)}
+ if(liveEng)homeCast();
  else $('homeStage').innerHTML='<div class="fallback">'+CFG.cultures.map(c=>imgOrPh(c)).join('')+'</div>';
  live.onCycle(0);
 }
@@ -4288,7 +4297,7 @@ async function drawCard(sc){if(!/^\/admin/.test(location.pathname)&&typeof drawC
  const INK='#2d2b28',MUT='#857f78',LINE='#e3dccf',F='"Anuphan","Noto Sans Thai",sans-serif',B='"Noto Sans Thai","Anuphan",sans-serif',cx=W/2;
  const font=(w,s,f=F)=>x.font=`${w} ${s}px ${f}`,txt=(t,X,Y,c,al='center')=>{x.fillStyle=c;x.textAlign=al;x.fillText(t,X,Y)};
  const tint=(c,a)=>{x.save();x.globalAlpha=a;x.fillStyle=c;return()=>x.restore()};
- const char=(c,X,Y,w,h)=>{if(!thumbEng)return;try{thumbEng.render([thumbEng.make(effChar(c),lookFor(c))],{w,h,dpr:2,t:1.3,motion:'idle',yaw:.22,pitch:.05,zoom:10.2,ty:2.62});x.drawImage(thumbCanvas,X,Y,w,h)}catch(e){}};
+ const char=(c,X,Y,w,h)=>{if(!thumbReady())return;try{thumbEng.render([thumbEng.make(effChar(c),lookFor(c))],{w,h,dpr:2,t:1.3,motion:'idle',yaw:.22,pitch:.05,zoom:10.2,ty:2.62});x.drawImage(thumbCanvas,X,Y,w,h)}catch(e){}};
  x.fillStyle='#f0ede8';x.fillRect(0,0,W,H);
  x.fillStyle='#fbf9f5';roundRect(x,44,44,W-88,H-88,56);x.fill();
  x.setLineDash([14,10]);x.lineWidth=3;x.strokeStyle='#ddd5c9';roundRect(x,62,62,W-124,H-124,42);x.stroke();x.setLineDash([]);

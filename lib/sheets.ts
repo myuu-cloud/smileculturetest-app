@@ -48,7 +48,11 @@ async function ensureTab(tab: string) {
 const range = (tab: string, a1 = "A:ZZ") => encodeURIComponent(`'${tab.replace(/'/g, "''")}'!${a1}`);
 
 export const sheetStore: Store = {
-  async read(tab) { await ensureTab(tab); return (await api(`/values/${range(tab)}?majorDimension=ROWS`)).values ?? []; },
+  async read(tab) {
+    const get = async () => (await api(`/values/${range(tab)}?majorDimension=ROWS`)).values ?? [];
+    // read straight away (one round trip); only a missing tab (400) needs creating first
+    try { return await get(); } catch (e) { if (!/^Sheets API 400/.test((e as Error).message)) throw e; await ensureTab(tab); return get(); }
+  },
   async append(tab, rows) { assertWritable(); await ensureTab(tab);
     await api(`/values/${range(tab, "A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, { method: "POST", body: JSON.stringify({ values: rows }) }); },
   async replace(tab, rows) { assertWritable(); await ensureTab(tab);
