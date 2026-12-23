@@ -4137,7 +4137,7 @@ $('adminBtn').onclick=()=>openAdmin();
 
 
 // ---------- quiz
-const LABEL={'-3':'ก มากๆ','-2':'ก แน่ๆ','-1':'ค่อนไป ก','0':'เลือก','1':'ค่อนไป ข','2':'ข แน่ๆ','3':'ข มากๆ'};
+const LABEL={'-3':'ก มากๆ','-2':'ก แน่ๆ','-1':'ค่อนไป ก','0':'ลากเลย','1':'ค่อนไป ข','2':'ข แน่ๆ','3':'ข มากๆ'};
 const parts=()=>Math.ceil(QS.length/PER);
 function startQuiz(){show('vQuiz');document.documentElement.style.setProperty('--accent','var(--brand)');renderPart()}
 function qById(id){return QS.find(q=>q.id===id)}
@@ -4147,7 +4147,7 @@ function renderPart(){
   return`<article class="q stitch" id="card-${id}" data-id="${id}"><div class="qhead"><span>ข้อ ${p*PER+i+1}</span><span class="done" ${v?'':'hidden'}>✓ ตอบแล้ว</span></div>
   <h3>${esc(q.q)}</h3><div class="opts"><button class="opt a" data-side="-1"><b>ก ·</b> ${esc(A)}</button><button class="opt b" data-side="1"><b>ข ·</b> ${esc(B)}</button></div>
   <div class="slider" role="slider" tabindex="0" aria-label="เลือกระหว่าง ก กับ ข" aria-valuemin="-3" aria-valuemax="3"><div class="fill"></div><div class="mid"></div><div class="knob"></div></div>
-  <div class="scale"><span>ก มากๆ</span><span>ตรงกลาง = ยังไม่เลือก</span><span>ข มากๆ</span></div></article>`}).join('');
+  <div class="scale"><span>ก มากๆ</span><span>ลากยิ่งไกล ยิ่งใช่</span><span>ข มากๆ</span></div></article>`}).join('');
  $('qList').querySelectorAll('.q').forEach(card=>{wireCard(card);paintCard(card)});
  updateProgress();$('qHint').hidden=true;
  $('prevBtn').disabled=p===0;$('nextBtn').textContent=p===parts()-1?'ดูผลลัพธ์ ✓':'ถัดไป →';
