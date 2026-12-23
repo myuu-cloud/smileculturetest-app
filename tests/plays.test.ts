@@ -19,3 +19,10 @@ test("a later row adds the name; stats count each play once", () => {
   assert.equal(s.total, 3); assert.equal(s.byMain.wow, 2); assert.equal(s.byMain.speed, 1);
   assert.deepEqual(s.team.map((m) => m.name), ["พี่วาว", "บอส"]);
 });
+test("a team seat shows on the board but is not a public play", () => {
+  const seat = validatePlay({ playId: "m-abcdef12", main: "cnewone1", team: "team01", name: "มายด์" });
+  assert.ok(typeof seat !== "string"); assert.equal(seat.main, "cnewone1");
+  const s = playStats(parsePlays([[...PLAY_HEADERS], ["play-0001", "1", "wow", "wow", "team01", ""], ["m-abcdef12", "2", "wow", "wow", "team01", "มายด์"], ["m-abcdef12", "3", "speed", "speed", "team01", ""]]), "team01");
+  assert.equal(s.total, 1); assert.equal(s.byMain.speed, 0);
+  assert.deepEqual(s.team.map((m) => [m.name, m.main]), [["", "wow"], ["มายด์", "speed"]]);
+});
