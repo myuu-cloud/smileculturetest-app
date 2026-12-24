@@ -694,5 +694,10 @@ R("หน้า Admin เปิดได้เฉพาะอีเมลที�
 R("ส่วนผลที่ส่งไปแล้วยังนับอยู่ ผลล่าสุดดูได้ในหน้านี้ และคัดลอกลง Google Sheet ให้วันละครั้ง", "ส่วนผลที่ส่งไปแล้วยังนับอยู่")
 R("// ================= boot =================\n", _part('org-client.js') + "\n// ================= boot =================\n")
 
+# --- a way back to the start page from the result: always in the corner, and again under the actions
+R('<section id="vResult" hidden>', '<section id="vResult" hidden>\n <button type="button" id="resHome" class="reshome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>หน้าแรก</button>')
+R('class="btn quiet">ดูตัวละครทั้งหมด</button>', 'class="btn quiet">กลับหน้าแรก</button>')
+R("$('toHome').onclick=()=>{show('vHome');renderHome()};", "$('toHome').onclick=$('resHome').onclick=()=>{show('vHome');renderHome()};")
+
 open(dst, 'w', encoding='utf8').write(s)
 print('ported', len(s))

@@ -20,3 +20,5 @@ html.noteam #playCta,html.noteam #playTeam,html.noteam #playShare2,html.once #re
 @keyframes hgIn{from{opacity:0;transform:translateY(16px)}}@keyframes hgPick{to{background:#f7b51e;border-color:#f7b51e;color:#24267a}}@keyframes hgBg{to{background:#5fd39a}}@keyframes hgSw{to{transform:translateX(18px)}}@keyframes hgBar{from{transform:scaleX(0)}}
 @media (max-width:760px){.lgset.lg3,.lgdays{grid-template-columns:1fr}.lgset.lg3{gap:18px}}
 @media (prefers-reduced-motion:reduce){.hg *{animation-duration:.01s!important;animation-delay:0s!important}}
+html.play #vResult #toHome{display:inline-flex!important}
+.reshome{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;border:1px solid #ffffff40;border-radius:99px;background:#2b2f8ce6;color:#fff;font:600 15px var(--f-body);cursor:pointer}.reshome svg{width:20px;height:20px}.reshome:hover{background:#3b40ad}.reshome:focus-visible{outline:3px solid #ffd36b;outline-offset:3px}

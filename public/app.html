@@ -21,6 +21,8 @@
 @keyframes hgIn{from{opacity:0;transform:translateY(16px)}}@keyframes hgPick{to{background:#f7b51e;border-color:#f7b51e;color:#24267a}}@keyframes hgBg{to{background:#5fd39a}}@keyframes hgSw{to{transform:translateX(18px)}}@keyframes hgBar{from{transform:scaleX(0)}}
 @media (max-width:760px){.lgset.lg3,.lgdays{grid-template-columns:1fr}.lgset.lg3{gap:18px}}
 @media (prefers-reduced-motion:reduce){.hg *{animation-duration:.01s!important;animation-delay:0s!important}}
+html.play #vResult #toHome{display:inline-flex!important}
+.reshome{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;border:1px solid #ffffff40;border-radius:99px;background:#2b2f8ce6;color:#fff;font:600 15px var(--f-body);cursor:pointer}.reshome svg{width:20px;height:20px}.reshome:hover{background:#3b40ad}.reshome:focus-visible{outline:3px solid #ffd36b;outline-offset:3px}
 </style></head><body>
 <title>ในทีมนี้ คุณคือมนุษย์ออฟฟิศแบบไหน? · smileCULTURE</title>
 <meta name="description" content="ห้าโมงเย็นวันศุกร์ หัวหน้าทักมาขอไฟล์ คุณตอบยังไง? 28 สถานการณ์ในออฟฟิศ 4 นาที แล้วรู้ว่าตัวเองเป็นสายไหน คู่หูคือใคร คู่กัดคือใคร">
@@ -486,6 +488,7 @@ details.cvr .chev{color:var(--muted);font-size:12px}details.cvr[open] .chev{tran
 </section>
 
 <section id="vResult" hidden>
+ <button type="button" id="resHome" class="reshome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>หน้าแรก</button>
  <div class="wrap-wide res-head">
   <div id="resStage" class="stage res-stage" aria-label="ตัวละครของคุณ ลากเพื่อหมุนดู"></div>
   <div class="res-title">
@@ -503,7 +506,7 @@ details.cvr .chev{color:var(--muted);font-size:12px}details.cvr[open] .chev{tran
   <div class="two"><section class="panel"><h2>จุดแข็ง</h2><ul id="rStr"></ul></section><section class="panel"><h2>เรื่องที่ลองพัฒนาได้</h2><ul id="rWatch"></ul></section></div>
   <section class="panel" id="rRel"><h2>คู่หู และ คู่กัด ของคุณ</h2><div class="rel-grid" id="rRelGrid"></div><details class="how"><summary>คิดมาจากอะไร</summary><div id="rHow"></div></details></section>
   <section class="panel"><h2>ในองค์กรมีคนแบบคุณแค่ไหน</h2><div id="rOrg"></div></section>
-  <div class="res-actions"><button id="saveCard" class="btn primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>บันทึกการ์ด & แชร์</button><button id="retake" class="btn quiet">ทำแบบทดสอบใหม่</button><button id="toHome" class="btn quiet">ดูตัวละครทั้งหมด</button></div>
+  <div class="res-actions"><button id="saveCard" class="btn primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>บันทึกการ์ด & แชร์</button><button id="retake" class="btn quiet">ทำแบบทดสอบใหม่</button><button id="toHome" class="btn quiet">กลับหน้าแรก</button></div>
   <p class="note" id="rNote"></p>
   <section class="panel play-cta" id="playCta" hidden><h2>ทีมคุณเป็นแบบไหนกันบ้าง?</h2><p>ส่งลิงก์ทีมให้เพื่อน ใครเล่นผ่านลิงก์นี้จะมาอยู่ในรูปหมู่เดียวกัน ดูได้เลยว่าใครได้ตัวไหน</p><div class="res-actions"><button id="playShare" class="btn primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>สร้างลิงก์ทีม</button></div><p class="note">อยากใช้กับ Culture ขององค์กรคุณเองไหม มีหน้าให้ HR ใส่ Culture ตัวละคร แล้วดูผลรวมทั้งบริษัทได้</p></section>
  </div>
@@ -4336,7 +4339,7 @@ async function renderOrg(main){const rows=await fetchResults();const ids=new Set
  const counts={};valid.forEach(r=>counts[r.main]=(counts[r.main]||0)+1);const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);const rankPos=sorted.findIndex(([k])=>k===main.id)+1;
  $('rOrg').innerHTML=`<div class="org"><div class="stat"><b>${Math.round(same/n*100)}%</b><span>ของคนในองค์กรได้ ${esc(main.name)} เป็นตัวหลัก</span></div><div class="stat"><b>${n}</b><span>คนทำแบบทดสอบแล้ว · ${esc(main.name)} พบมากเป็นอันดับ ${rankPos||'-'}</span></div></div>`}
 $('retake').onclick=()=>{if(ls.get('cq-pending')){submitResult();toast('กำลังบันทึกผลครั้งก่อนให้ก่อน');return}attempt=newAttempt();saveAttempt();startQuiz()};
-$('toHome').onclick=()=>{show('vHome');renderHome()};
+$('toHome').onclick=$('resHome').onclick=()=>{show('vHome');renderHome()};
 
 // share card: 1080x1920 (IG/FB Story size), built once per result, then saved or shared
 let cardBlob=null,cardFor=null;
