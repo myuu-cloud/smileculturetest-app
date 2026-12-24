@@ -647,7 +647,7 @@ _here = os.path.dirname(os.path.abspath(__file__))
 _part = lambda n: open(os.path.join(_here, n), encoding='utf8').read()
 R('(function(){var p=location.pathname,h=document.documentElement,q=window.__pre={};', '(function(){var p=location.pathname,h=document.documentElement,q=window.__pre={},m=p.match(/^\\/q\\/([a-z0-9-]+)/),o=window.__org=m?m[1]:/^\\/admin/.test(p)?new URLSearchParams(location.search).get("org")||"":"";window.__base=m?m[0]:"";if(m)p=p.slice(m[0].length)||"/";')
 R('.forEach(function(u){q[u]=fetch(', '.forEach(function(u){if(o)u+="?org="+encodeURIComponent(o);q[u]=fetch(')
-s = s.replace('</head>', '<style>' + _part('org-client.css') + '</style></head>', 1) if '</head>' in s else s.replace('<body', '<style>' + _part('org-client.css') + '</style><body', 1) if '<body' in s else s.replace('\n<script>\n', '\n<style>' + _part('org-client.css') + '</style>\n<script>\n', 1)
+s = s.replace('</head>', '<style>' + _part('org-client.css') + _part('org-guide.css') + '</style></head>', 1) if '</head>' in s else s.replace('<body', '<style>' + _part('org-client.css') + _part('org-guide.css') + '</style><body', 1) if '<body' in s else s.replace('\n<script>\n', '\n<style>' + _part('org-client.css') + _part('org-guide.css') + '</style>\n<script>\n', 1)
 assert '.orgbar{' in s
 R("const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};",
   "// each organization's answers, name and teams are kept apart in this browser\nconst OBASE=window.__base||'',lk=k=>OBASE?OBASE+':'+k:k,lpath=()=>location.pathname.slice(OBASE.length)||'/',orgUrl=u=>window.__org?u+(u.includes('?')?'&':'?')+'org='+encodeURIComponent(window.__org):u;\nconst ls={get(k){try{return JSON.parse(localStorage.getItem(lk(k))||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(lk(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(lk(k))}catch(e){}}};")
@@ -683,7 +683,6 @@ R(" if(!PLAY)await who();\n", " if(!PLAY)await who();\n // an HR who does not ma
 R(" try{await route()}finally{", " if(orgStop()){document.documentElement.classList.remove('wait','boot');return}\n try{await route()}finally{")
 R("ls.get('cq-pending')&&location.pathname!=='/result')submitResult();", "ls.get('cq-pending')&&lpath()!=='/result')submitResult();")
 R("async function openAdmin(){if(!canEdit)return;show('vAdmin');", "async function openAdmin(){if(!canEdit)return;show('vAdmin');orgHead();$('admTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.tab===ADM.tab));")
-R(" renderAdmin();setDirty(ADM.dirty)}", " renderAdmin();setDirty(ADM.dirty);afterAdmin()}")
 R("function renderAdmin(){const body=$('admBody');$('pubErr').innerHTML='';if(ADM.tab!=='chars')closeEditor();", "function renderAdmin(){const body=$('admBody');$('pubErr').innerHTML='';orgProg();if(ADM.tab!=='chars')closeEditor();\n if(ADM.tab==='orgs'){body.innerHTML=admOrgs();wireAdmin();wireOrgs();return}")
 R("function setDirty(v){ADM.dirty=v;", "function setDirty(v){ADM.dirty=v;orgProg();")
 R(":'พนักงานกำลังเห็นชุดเริ่มต้น');", ":isLive()?'พนักงานกำลังเห็นชุดเริ่มต้น':'ยังไม่เผยแพร่ ลิงก์ยังเล่นไม่ได้');")
@@ -692,7 +691,7 @@ R("ADM.draft=Object.assign(clone(d),{version:D().version});", "{const b=D().meta
 R('<code>${esc(location.origin)}</code><button class="btn quiet sm" data-copy="">คัดลอกลิงก์พนักงาน</button><a class="btn quiet sm" href="/" ', '<code>${esc(location.origin+orgLink(orgSlug()))}</code><button class="btn quiet sm" data-copy="${esc(orgLink(orgSlug()))}">คัดลอกลิงก์พนักงาน</button><a class="btn quiet sm" href="${esc(orgLink(orgSlug())||\'/\')}" ')
 R("หน้า Admin เปิดได้เฉพาะอีเมลที่อยู่ในรายชื่อผู้ดูแล ที่ตั้งไว้บนเซิร์ฟเวอร์", "หน้า Admin เปิดได้เฉพาะอีเมล HR ที่ผู้ดูแลระบบเพิ่มไว้")
 R("ส่วนผลที่ส่งไปแล้วยังนับอยู่ ผลล่าสุดดูได้ในหน้านี้ และคัดลอกลง Google Sheet ให้วันละครั้ง", "ส่วนผลที่ส่งไปแล้วยังนับอยู่")
-R("// ================= boot =================\n", _part('org-client.js') + "\n// ================= boot =================\n")
+R("// ================= boot =================\n", _part('org-client.js') + _part('org-guide.js') + "\n// ================= boot =================\n")
 
 # --- a way back to the start page from the result: always in the corner, and again under the actions
 R('<section id="vResult" hidden>', '<section id="vResult" hidden>\n <button type="button" id="resHome" class="reshome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>หน้าแรก</button>')

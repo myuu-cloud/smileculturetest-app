@@ -60,7 +60,7 @@ function accessErrs(m={}){const out=[];if(m.login==='domain'&&!mailDomains(m).le
 // ---------- Admin shell: which organization, what is left to do
 function orgHead(){if(!ME.org)return;const top=document.querySelector('#vAdmin .adm-top>div:not(.adm-crew)'),bar=$('admTabs');if(!top||$('orgBar'))return;
  const many=(ME.orgs||[]).length>1;top.querySelector('.eyebrow').textContent=ME.superAdmin?'ผู้ดูแลระบบ':'สำหรับ HR';
- top.insertAdjacentHTML('beforeend',`<div id="orgBar" class="orgbar">${many?`<label for="orgSel">องค์กร</label><select id="orgSel">${ME.orgs.map(o=>`<option value="${esc(o.slug)}" ${o.slug===ME.org.slug?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:`<b>${esc(ME.org.name)}</b>`}<button type="button" class="link" id="howBtn">วิธีใช้</button></div>`);
+ top.insertAdjacentHTML('beforeend',`<div id="orgBar" class="orgbar">${many?`<label for="orgSel">องค์กร</label><select id="orgSel">${ME.orgs.map(o=>`<option value="${esc(o.slug)}" ${o.slug===ME.org.slug?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:`<b>${esc(ME.org.name)}</b>`}<button type="button" class="link" id="howBtn">คู่มือ</button></div>`);
  if(many)$('orgSel').onchange=e=>{const s=e.target.value;if(ADM.dirty&&!confirmLeave(e.target))return;goOrg(s)};
  $('howBtn').onclick=()=>hrGuide(false);
  if(ME.superAdmin)bar.insertAdjacentHTML('afterbegin','<button data-tab="orgs">องค์กรทั้งหมด</button>');
@@ -70,27 +70,13 @@ const goOrg=(s,path='/admin')=>{location.href=path+'?org='+encodeURIComponent(s)
 function confirmLeave(sel){sheet('','ยังไม่ได้บันทึก','<h3>ยังไม่ได้บันทึกสิ่งที่แก้ไว้</h3><p>ถ้าเปลี่ยนองค์กรตอนนี้ สิ่งที่แก้ค้างไว้จะหายไป</p><button type="button" class="btn primary" data-stay>อยู่หน้านี้ต่อ</button><button type="button" class="btn quiet" data-go>เปลี่ยนองค์กร</button>',()=>{sel.value=ME.org.slug});
  const d=document.querySelector('.shsheet'),s=sel.value;d.querySelector('[data-stay]').onclick=()=>d.querySelector('.shx').click();d.querySelector('[data-go]').onclick=()=>goOrg(s);return false}
 const isLive=()=>QINFO.state!=='unpublished',seenKey=k=>'cq-hr-'+k+'-'+orgSlug();
-function orgProg(){const el=$('orgProg');if(!el)return;document.documentElement.classList.toggle('orgs-tab',ADM.tab==='orgs');if(ADM.tab==='settings')ls.set(seenKey('set'),1);
+function orgProg(){setTimeout(guideAuto);const el=$('orgProg');if(!el)return;document.documentElement.classList.toggle('orgs-tab',ADM.tab==='orgs');if(ADM.tab==='settings')ls.set(seenKey('set'),1);
  if(isLive()||ADM.tab==='orgs'||!ADM.draft){el.hidden=true;return}
  const cs=D().cultures,S=[['cultures','ใส่ Culture',cs.length>=MIN_C&&cs.every(c=>String(c.name||'').trim()&&String(c.def||'').trim())],['questions','ตรวจคำถาม',!missingSlots().length&&cs.length>=MIN_C],['settings','ตั้งค่าการเล่น',!!ls.get(seenKey('set'))],['','เผยแพร่',false]],left=S.filter(x=>!x[2]).length;
  el.hidden=false;el.innerHTML=`<b>เหลืออีก ${left} ขั้น</b><ol>${S.map(([t,n,ok])=>`<li class="${ok?'ok':''}">${t&&can(t==='settings'?'settings':'edit')?`<button type="button" class="link" data-step="${t}">${n}</button>`:`<span>${n}</span>`}</li>`).join('')}</ol>`;
  el.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>goTab(b.dataset.step))}
 
-// ---------- first visit guide for HR: five short scenes, then a choice
-function hrGuide(first){const ai=can('ai'),two=(a,b)=>`<div class="hg2">${ai?`<span class="ai">✦ ${a}</span>`:''}<span>${b}</span></div>`,cs=CFG.cultures.slice(0,3),face=c=>{const u=thumb(c);return u?`<img src="${u}" alt="" style="--c:${esc(c.color)}">`:`<i style="--c:${esc(c.color)}"></i>`};
- const G=[
-  ['ใส่ Culture ของบริษัท','พิมพ์เอง หรือนำเข้าจากไฟล์',`<div class="hgl">${['กล้าลอง','ช่วยกัน','ทำให้ดีกว่าเดิม'].map((t,i)=>`<span style="--i:${i}">${t}</span>`).join('')}</div>`,two('ให้ AI เขียนความหมาย','เขียนเอง')],
-  ['แต่งตัวละคร','Culture ละ 1 ตัว เปลี่ยนผม เสื้อ และท่าทางได้',`<div class="hgf">${cs.map(face).join('')}</div>`,two('ให้ AI ออกแบบ','แต่งเอง')],
-  ['ตรวจคำถาม','แก้ให้ตรงกับงานจริงของบริษัทคุณ','<div class="hgq"><b>ลูกค้าขอแก้งานตอนห้าโมงเย็น</b><span>ทำให้เลย</span><span>ขอเช็กคิวก่อน</span></div>',two('ให้ AI ร่างคำถาม','ตั้งคำถามเอง')],
-  ['ตั้งค่าการเล่น','เลือกได้ว่าต้องล็อกอินไหม และรับคำตอบถึงวันไหน','<div class="hgt"><span>ต้องล็อกอิน<i></i></span><span>ต้องใส่ชื่อเล่น<i class="on"></i></span><span>ลิงก์ทีม<i class="on"></i></span></div>',''],
-  ['ส่งลิงก์ แล้วรอดูผล','กดเผยแพร่ ส่งลิงก์ให้ทีม ผลจะขึ้นในแท็บผลรวมองค์กร',`<div class="hgr">${[72,48,30].map((w,i)=>`<span style="--w:${w}%;--i:${i};--c:${['#ffd36b','#5fd39a','#8fb8ff'][i]}"></span>`).join('')}</div>`,'']];
- let k=0;const s=sheet('hg','วิธีสร้างควิซ','<div class="hgb" aria-live="polite"></div><div class="hgd" aria-hidden="true"></div><div class="hgn"></div>',()=>ls.set(seenKey('guide'),1)),el=s.el;
- const draw=()=>{const[t,p,a,x]=G[k],end=k===G.length-1;el.querySelector('.hgb').innerHTML=`<div class="hga" aria-hidden="true">${a}</div><small>ขั้นที่ ${k+1} จาก ${G.length}</small><h3>${t}</h3><p>${p}</p>${x}`;el.querySelector('.hgd').innerHTML=G.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('');
-  el.querySelector('.hgn').innerHTML=end&&first?'<button type="button" class="btn primary" data-g="copy">เริ่มจากตัวอย่าง<small>แก้จากควิซของ smileCULTURE</small></button><button type="button" class="btn quiet" data-g="blank">เริ่มจากศูนย์</button><button type="button" class="hgbk" data-g="back">ย้อนกลับ</button>':`<button type="button" class="btn primary" data-g="${end?'close':'next'}">${end?'เข้าใจแล้ว':'ต่อไป'}</button>${k?'<button type="button" class="hgbk" data-g="back">ย้อนกลับ</button>':first?'<button type="button" class="hgbk" data-g="skip">ข้าม</button>':''}`;
-  el.querySelector('.hgn .btn').focus({preventScroll:true})};
- el.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='next')k++;else if(g==='back')k--;else if(g==='skip')k=G.length-1;else{s.close();if(g==='blank')blankDraft();else if(g==='copy')goTab('cultures');return}draw()});draw()}
 function blankDraft(){const m=D().meta;D().cultures=[];D().questions=[];D().perPair=1;for(let i=0;i<MIN_C;i++)newCultureDef();D().meta=m;setDirty(true);goTab('cultures');toast('เริ่มจาก 3 Culture เปล่า ยังไม่บันทึกจนกว่าจะกดบันทึกร่าง')}
-function afterAdmin(){if(ME.org&&!isLive()&&can('edit')&&!ME.superAdmin&&!ls.get(seenKey('guide'))&&ADM.tab!=='orgs')hrGuide(true)}
 
 // ---------- super admin: all organizations
 const FEAT=[['edit','แก้ Culture ตัวละคร และคำถาม'],['settings','ตั้งค่าการเข้าเล่น'],['team','ใช้ลิงก์ทีม'],['ai','ใช้ AI ช่วย']];
