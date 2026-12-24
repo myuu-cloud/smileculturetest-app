@@ -22,11 +22,11 @@ export function usersOf(list: Attempt[]) {
 }
 
 export function summarize(list: Attempt[]) {
-  const users = usersOf(list), n = list.length, u = users.length, rep = users.filter((x) => x.total_attempts > 1).length;
+  const users = usersOf(list), scored = list.filter((a) => +a.maximum_score > 0), n = list.length, u = users.length, rep = users.filter((x) => x.total_attempts > 1).length;
   const count = (f: (a: Attempt) => string) => list.reduce<Record<string, number>>((o, a) => ((o[f(a)] = (o[f(a)] || 0) + 1), o), {});
   const perCulture = count((a) => a.main_result), top = Object.entries(perCulture).sort((a, b) => b[1] - a[1])[0];
   return { totalAttempts: n, uniqueUsers: u, repeatUsers: rep, repeatPct: u ? Math.round((rep / u) * 1000) / 10 : 0, avgAttemptsPerUser: u ? Math.round((n / u) * 100) / 100 : 0,
-    avgScorePct: n ? Math.round(list.reduce((s, a) => s + (+a.total_score / (+a.maximum_score || 1)) * 100, 0) / n * 10) / 10 : 0,
+    avgScorePct: scored.length ? Math.round(scored.reduce((s, a) => s + (+a.total_score / +a.maximum_score) * 100, 0) / scored.length * 10) / 10 : 0,
     mostCommonResult: top ? top[0] : "", perDay: count((a) => a.completed_at.slice(0, 10)), perCulture, perEmail: count((a) => a.email) };
 }
 

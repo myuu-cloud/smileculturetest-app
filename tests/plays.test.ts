@@ -4,8 +4,8 @@ import { validatePlay, parsePlays, playStats, cleanName, teamName, validateTeamN
 
 test("play input is checked", () => {
   assert.equal(validatePlay({ playId: "x", main: "wow" }), "playId required");
-  assert.equal(validatePlay({ playId: "abcdefgh12", main: "boss" }), "main required");
-  const p = validatePlay({ playId: "abcdefgh12", main: "wow", top3: ["wow", "evil", "speed"], team: "BAD TEAM", name: "<b>มายด์</b>" });
+  assert.equal(validatePlay({ playId: "abcdefgh12", main: "<boss>" }), "main required");
+  const p = validatePlay({ playId: "abcdefgh12", main: "wow", top3: ["wow", "<evil>", "speed"], team: "BAD TEAM", name: "<b>มายด์</b>" });
   assert.ok(typeof p !== "string"); assert.equal(p.top3, "wow,speed"); assert.equal(p.team, ""); assert.equal(p.name, "bมายด์/b");
   assert.equal(cleanName("a".repeat(40)).length, 24);
 });

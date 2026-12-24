@@ -11,9 +11,9 @@ export type Decision = { action: "next" | "rewrite" | "redirect" | "forbid"; to?
 export function routeDecision(path: string, email: string | null, admins?: string): Decision {
   const page = path === "/" || path === "/play" || path === "/quiz" || path === "/result" || path === "/admin" || path.startsWith("/admin/");
   if (!page) return { action: "next" };
-  // "/" (intro) and "/play" (public quiz, smileCULTURE's own Cultures, nothing saved) need no sign-in
-  if (path === "/" || path === "/play") return { action: "rewrite", to: "/app.html" };
+  // playing needs no sign-in; when HR asks for one, the page shows only the Google button and the submit API checks again
+  if (!path.startsWith("/admin")) return { action: "rewrite", to: "/app.html" };
   if (!email) return { action: "redirect", to: "/?signin=" + encodeURIComponent(path) };
-  if (path.startsWith("/admin") && !isAdminEmail(email, admins)) return { action: "redirect", to: "/?denied=1" };
+  if (!isAdminEmail(email, admins)) return { action: "redirect", to: "/?denied=1" };
   return { action: "rewrite", to: "/app.html" };
 }

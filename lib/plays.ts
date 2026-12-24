@@ -13,8 +13,7 @@ export const cleanName = (s: unknown) => String(s ?? "").replace(/[<>\u0000-\u00
 export function validatePlay(b: unknown): Play | string {
   const o = (b && typeof b === "object" ? b : {}) as Record<string, unknown>;
   if (typeof o.playId !== "string" || !ID.test(o.playId)) return "playId required";
-  // a team seat ("m-") may hold a Culture HR added; public plays only use the eight built-in ones
-  const seat = o.playId.startsWith("m-"), known = (x: unknown): x is string => typeof x === "string" && (seat ? CULTURE.test(x) : PLAY_IDS.includes(x));
+  const known = (x: unknown): x is string => typeof x === "string" && CULTURE.test(x);
   if (!known(o.main)) return "main required";
   const top3 = Array.isArray(o.top3) ? o.top3.filter(known).slice(0, 3) : [];
   const team = typeof o.team === "string" && TEAM.test(o.team) ? o.team : "";
@@ -22,13 +21,13 @@ export function validatePlay(b: unknown): Play | string {
 }
 
 // a seat only places someone on a team board (signed-in results, or a second team), so it is never counted as a play
-const isSeat = (p: Play) => p.play_id.startsWith("m-");
+export const isSeat = (p: Play) => p.play_id.startsWith("m-");
 
 export function parsePlays(rows: string[][]): Play[] {
   const latest = new Map<string, Play>();
   for (const r of rows.slice(1)) {
     const p = Object.fromEntries(PLAY_HEADERS.map((h, i) => [h, r[i] ?? ""])) as Play;
-    if (!p.play_id || !(PLAY_IDS.includes(p.main) || (isSeat(p) && CULTURE.test(p.main)))) continue;
+    if (!p.play_id || !CULTURE.test(p.main)) continue;
     const prev = latest.get(p.play_id);
     latest.set(p.play_id, prev ? { ...prev, ...p, played_at: prev.played_at, name: p.name || prev.name, team: p.team || prev.team } : p);
   }
@@ -56,7 +55,7 @@ export async function saveTeamName(store: Store, t: { team: string; name: string
 export function playStats(list: Play[], team = "") {
   const byMain: Record<string, number> = Object.fromEntries(PLAY_IDS.map((id) => [id, 0]));
   const plays = list.filter((p) => !isSeat(p));
-  for (const p of plays) byMain[p.main]++;
+  for (const p of plays) byMain[p.main] = (byMain[p.main] || 0) + 1;
   const members = team ? list.filter((p) => p.team === team).sort((a, b) => a.played_at.localeCompare(b.played_at)).map((p) => ({ id: p.play_id.slice(-6), name: p.name, main: p.main })) : [];
   return { total: plays.length, byMain, team: members };
 }

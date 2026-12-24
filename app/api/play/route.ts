@@ -1,15 +1,17 @@
 import { json } from "@/lib/session";
-import { sheetStore } from "@/lib/sheets";
+import { sheetStore, tabs } from "@/lib/sheets";
+import { allAttempts, peopleCount } from "@/lib/merge";
 import { PLAY_TAB, parsePlays, playStats, savePlay, saveTeamName, teamName, validatePlay, validateTeamName } from "@/lib/plays";
 
-// Public: counts for /play and the members of one team link. Nothing here needs or reveals an email.
-let cache: { at: number; rows: string[][] } | null = null;
+// Public: how many people got each Culture, and the members of one team link. Nothing here needs or reveals an email.
+type Rows = { plays: string[][]; attempts: string[][] };
+let cache: { at: number; rows: Rows } | null = null;
 async function rows() {
   if (cache && Date.now() - cache.at < 20_000) return cache.rows;
-  const r = await sheetStore.read(PLAY_TAB); cache = { at: Date.now(), rows: r }; return r;
+  const [plays, attempts] = await Promise.all([sheetStore.read(PLAY_TAB), sheetStore.read(tabs().attempts)]), r = { plays, attempts }; cache = { at: Date.now(), rows: r }; return r;
 }
 
-const board = (r: string[][], team: string) => ({ ...playStats(parsePlays(r), team), teamName: teamName(r, team) });
+const board = (r: Rows, team: string) => ({ ...peopleCount(allAttempts(r.attempts, r.plays)), team: playStats(parsePlays(r.plays), team).team, teamName: teamName(r.plays, team) });
 
 export async function GET(req: Request) {
   const team = new URL(req.url).searchParams.get("team") || "";
@@ -21,7 +23,7 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   if (b && typeof b === "object" && "teamName" in b) {
     try {
-      cache = null; const t = validateTeamName(b, parsePlays(await rows()));
+      cache = null; const t = validateTeamName(b, parsePlays((await rows()).plays));
       if (typeof t === "string") return json({ error: t }, 400);
       await saveTeamName(sheetStore, t); cache = null; return json(board(await rows(), t.team));
     } catch (e) { console.error(e); return json({ error: "could not save" }, 503); }

@@ -1,9 +1,11 @@
-import { me, json, denied } from "@/lib/session";
+import { json } from "@/lib/session";
 import { sheetStore, tabs } from "@/lib/sheets";
-import { parseAttempts, usersOf } from "@/lib/attempts";
+import { PLAY_TAB } from "@/lib/plays";
+import { usersOf } from "@/lib/attempts";
+import { allAttempts } from "@/lib/merge";
 
 // Aggregate only (latest main result per person) for the "how many people are like you" panel. No names or emails.
 export async function GET() {
-  const u = await me(); if (!u) return denied(false);
-  return json({ mains: usersOf(parseAttempts(await sheetStore.read(tabs().attempts))).map((x) => x.latest_result) });
+  const [a, p] = await Promise.all([sheetStore.read(tabs().attempts), sheetStore.read(PLAY_TAB)]);
+  return json({ mains: usersOf(allAttempts(a, p)).map((x) => x.latest_result) });
 }
