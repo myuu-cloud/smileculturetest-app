@@ -59,8 +59,9 @@ test("database: import, play, back up", { skip: !url && "TEST_POSTGRES_URL not s
   // organizations never see each other's rows, and the same person can play in both
   const { getOrg, orgsFor, saveOrg, cleanFeatures } = await import("../lib/orgs.ts"), { draftInfo, saveDraft } = await import("../lib/db.ts");
   process.env.ADMIN_EMAILS = "boss@x.com"; process.env.SUPER_ADMIN_EMAILS = "";
+  const boss = { email: "boss@x.com", name: "Boss", system: true };
   const acme = { slug: "acme", name: "Acme", active: true, features: cleanFeatures({ ai: false }), emails: ["hr@acme.com"] };
-  assert.equal(await saveOrg(acme, true), true); assert.equal(await saveOrg(acme, true), false);
+  assert.equal(await saveOrg(acme, true, boss), true); assert.equal(await saveOrg(acme, true, boss), false);
   assert.equal((await getOrg("acme"))!.features.ai, false); assert.equal(await getOrg("nope"), null);
   assert.deepEqual((await orgsFor("hr@acme.com")).map((o) => o.slug), ["acme"]); assert.deepEqual((await orgsFor("boss@x.com")).map((o) => o.slug), ["smileculture", "acme"]); assert.equal((await orgsFor("x@x.com")).length, 0);
   process.env.SUPER_ADMIN_EMAILS = "me@x.com"; assert.deepEqual((await orgsFor("boss@x.com")).map((o) => o.slug), ["smileculture"]); process.env.SUPER_ADMIN_EMAILS = "";
@@ -71,6 +72,16 @@ test("database: import, play, back up", { skip: !url && "TEST_POSTGRES_URL not s
   // two admins: the second save on an old revision is refused, unless they choose to replace
   assert.equal(await saveDraft("acme:draft", "{}", 0, "a"), 1); assert.equal(await saveDraft("acme:draft", "{}", 1, "a"), 2);
   assert.equal(await saveDraft("acme:draft", "{}", 1, "b"), null); assert.equal(await saveDraft("acme:draft", "{}", 0, "b"), null); assert.equal((await draftInfo("acme:draft"))!.by, "a"); assert.equal(await saveDraft("acme:draft", "{}", null, "b"), 3);
+  // the history is written with the change: a refused save leaves nothing behind, and organizations stay apart
+  const { readHistory, readPeople } = await import("../lib/history.ts"), entry = { org: "acme", email: "hr@acme.com", name: "H", system: false, action: "publish" as const, changes: [{ what: "x" }] };
+  assert.equal(await saveDraft("acme:draft", '{"v":4}', 3, "hr@acme.com", { live: "acme:live", entry }), 4); assert.equal((await readConfig(dbStore, "acme:live")).v, 4);
+  assert.equal(await saveDraft("acme:draft", '{"v":5}', 3, "hr@acme.com", { live: "acme:live", entry }), null); assert.equal((await readConfig(dbStore, "acme:live")).v, 4);
+  assert.equal(await saveOrg({ ...acme, emails: ["hr@acme.com", "new@acme.com"] }, false, boss), true); assert.equal(await saveOrg({ ...acme, emails: ["hr@acme.com", "new@acme.com"] }, false, boss), true);
+  const log = await readHistory({ org: "acme" });
+  assert.deepEqual(log.items.map((e) => [e.email, e.action, e.system]), [["boss@x.com", "org_edit", true], ["hr@acme.com", "publish", false], ["boss@x.com", "org_create", true]]);
+  assert.deepEqual(log.items[0].changes, [{ what: "เพิ่ม Admin new@acme.com" }]);
+  assert.equal((await readHistory({ org: "smileculture" })).items.length, 0); assert.equal((await readHistory({ org: null, by: "hr@acme.com" })).items.length, 1); assert.equal((await readHistory({ org: null, before: log.items[0].id })).items.length, 2);
+  const people = await readPeople("acme"); assert.deepEqual([people.active.map((e) => e.email), people.idle], [["boss@x.com", "hr@acme.com"], ["new@acme.com"]]);
   assert.equal((await copyToSheet(dbStore, s)).attempts, 1); assert.equal(tabs.Attempts.at(-1)!.at(-1), "acme");
 
   // an emptied database must not wipe the copy

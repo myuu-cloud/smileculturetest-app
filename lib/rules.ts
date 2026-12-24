@@ -1,7 +1,7 @@
 import type { Config } from "./scoring.ts";
 import type { Features } from "./orgs.ts";
 
-// How people get in. HR sets these in Admin; they are part of the published quiz (config.meta).
+// How people get in. Admins set these in Admin; they are part of the published quiz (config.meta).
 export type Meta = { login?: string; first?: string; domains?: string; nameReq?: boolean; once?: boolean; team?: boolean; opens?: string; closes?: string; [k: string]: unknown };
 export const ACCESS_KEYS = ["login", "first", "domains", "nameReq", "once", "team", "opens", "closes"] as const;
 
@@ -17,7 +17,7 @@ export function quizState(m: Meta | undefined, now = new Date()): "open" | "soon
 export const domainsOf = (m?: Meta) => String(m?.domains ?? "").toLowerCase().split(/[,;\s]+/).map((x) => x.replace(/^@/, "")).filter(Boolean);
 
 type Player = { email: string; named: boolean } | null;
-// signed: the Google account, if any. guest: allowed only when HR does not require a sign-in.
+// signed: the Google account, if any. guest: allowed only when the admins do not require a sign-in.
 export function mayPlay(m: Meta | undefined, signed: { email: string } | null, guest: Player): { as: "signed" | "guest" } | { status: number; code: string } {
   const login = m?.login, need = login === "google" || login === "domain";
   if (login === "domain" && signed && !domainsOf(m).includes(signed.email.toLowerCase().split("@").pop()!)) return { status: 403, code: "domain" };
@@ -27,7 +27,7 @@ export function mayPlay(m: Meta | undefined, signed: { email: string } | null, g
   return { as: "guest" };
 }
 
-// Parts an organization's HR may not change keep the value they had before.
+// Parts an organization's admins may not change keep the value they had before.
 export function applyLocks(next: Config, prev: Config | null, f: Features): Config {
   const meta: Record<string, unknown> = { ...next.meta }, out = { ...next, meta }, p = prev ?? next, pm = p.meta ?? {};
   if (!f.edit) { out.cultures = p.cultures; out.questions = p.questions; out.perPair = p.perPair; }

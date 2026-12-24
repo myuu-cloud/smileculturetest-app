@@ -2,6 +2,7 @@ import postgres from "postgres";
 import { tabs, sheetStore, type ReadOpts, type Store } from "./sheets.ts";
 import { ATTEMPT_HEADERS } from "./attempts.ts";
 import { PLAY_HEADERS, PLAY_TAB } from "./plays.ts";
+import type { Entry } from "./history.ts";
 
 // Supabase Postgres (server-only). Vercel's Supabase integration sets POSTGRES_URL.
 // Production and everything else use separate schemas, so a preview or a local run never touches real results.
@@ -46,6 +47,9 @@ export async function createTables() {
     create table if not exists ${s}.orgs (slug text primary key, name text not null, active boolean not null default true, features text not null default '{}', created_at timestamptz not null default now());
     create table if not exists ${s}.org_admins (org text not null references ${s}.orgs (slug), email text not null, primary key (org, email));
     insert into ${s}.orgs (slug, name) values ('smileculture', 'smileCULTURE') on conflict do nothing;
+    create table if not exists ${s}.history (id bigint generated always as identity primary key, at timestamptz not null default now(), org text not null, email text not null, name text not null default '', system boolean not null default false, action text not null, changes text not null default '[]');
+    create index if not exists history_org on ${s}.history (org, id desc);
+    alter table ${s}.history enable row level security;
     create table if not exists ${s}.meta (key text primary key, at timestamptz not null);
     alter table ${s}.attempts enable row level security;
     alter table ${s}.plays enable row level security;
@@ -80,15 +84,25 @@ export const dbStore: Store = {
   },
 };
 
-// The draft carries a revision so that two HR admins cannot silently overwrite each other.
+// Written in the same transaction as the change itself, so a change is never stored without its entry.
+export const addHistory = (q: postgres.TransactionSql, e: Entry) =>
+  q`insert into ${q(schemaName())}.history (org, email, name, system, action, changes) values (${e.org}, ${e.email}, ${e.name}, ${e.system}, ${e.action}, ${JSON.stringify(e.changes)})`;
+
+// The draft carries a revision so that two admins cannot silently overwrite each other.
 // rev: the revision the browser loaded (0 = none yet); null = overwrite on purpose. Returns the new revision, or null on a conflict.
-export async function saveDraft(key: string, value: string, rev: number | null, by: string): Promise<number | null> {
-  const q = sql(), t = q`${q(schemaName())}.config`;
-  const r = rev === 0
-    ? await q`insert into ${t} (key, value, saved_by) values (${key}, ${value}, ${by}) on conflict do nothing returning rev`
-    : await q`update ${t} set value = ${value}, rev = rev + 1, saved_by = ${by}, saved_at = now() where key = ${key} and (${rev === null} or rev = ${rev ?? 0}) returning rev`;
-  if (!r.length && rev === null) return saveDraft(key, value, 0, by);
-  return r.length ? (r[0].rev as number) : null;
+// live: also publish this value under that key; entry: what to write in the history. All of it is stored, or none.
+export async function saveDraft(key: string, value: string, rev: number | null, by: string, also: { live?: string; entry?: Entry } = {}): Promise<number | null> {
+  return sql().begin(async (q) => {
+    const t = q`${q(schemaName())}.config`;
+    const insert = () => q`insert into ${t} (key, value, saved_by) values (${key}, ${value}, ${by}) on conflict do nothing returning rev`;
+    const update = () => q`update ${t} set value = ${value}, rev = rev + 1, saved_by = ${by}, saved_at = now() where key = ${key} and (${rev === null} or rev = ${rev ?? 0}) returning rev`;
+    let r = rev === 0 ? await insert() : await update();
+    if (!r.length && rev === null) r = await insert();
+    if (!r.length) return null;
+    if (also.live) await q`insert into ${t} as c (key, value, saved_by) values (${also.live}, ${value}, ${by}) on conflict (key) do update set value = excluded.value, rev = c.rev + 1, saved_by = excluded.saved_by, saved_at = now()`;
+    if (also.entry) await addHistory(q, also.entry);
+    return r[0].rev as number;
+  });
 }
 export async function draftInfo(key: string) {
   const [r] = await sql()`select value, rev, saved_by, saved_at from ${sql()(schemaName())}.config where key = ${key}`;

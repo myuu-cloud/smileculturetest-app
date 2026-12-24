@@ -8,6 +8,6 @@ export async function GET(req: Request) {
   if (!a.org) return json(base);
   return json({ ...base, superAdmin: a.superAdmin, org: a.org, orgs: a.orgs.map((o) => ({ slug: o.slug, name: o.name })),
     ai: !!process.env.ANTHROPIC_API_KEY, can: a.superAdmin ? { edit: true, settings: true, team: true, ai: true } : a.org.features,
-    // the Sheet copy holds every organization, so only the super admin gets the link
+    // the Sheet copy holds every organization, so only the Admin System gets the link
     ...(a.superAdmin ? { sheetUrl: sheetUrl() } : {}) });
 }

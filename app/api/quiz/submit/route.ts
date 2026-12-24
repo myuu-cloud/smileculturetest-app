@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (!b || typeof b.attemptId !== "string" || !ID.test(b.attemptId)) return json({ error: "attemptId required" }, 400);
   const q = await cachedQuiz(orgParam(req)), cfg = q?.config; if (!q || !cfg) return no("noorg", 404);
   if (!q.org.active || quizState(cfg.meta) !== "open") return no("closed", 403);
-  // a guest is one browser (random id) with a nickname; HR's rules decide who may play
+  // a guest is one browser (random id) with a nickname; the organization's rules decide who may play
   const guest = typeof b.guest === "string" && ID.test(b.guest) ? { id: GUEST + b.guest, email: "-", name: cleanName(b.name) || NO_NAME, named: !!cleanName(b.name) } : null;
   const ok = mayPlay(cfg.meta, signed, guest); if ("code" in ok) return no(ok.code, ok.status);
   const u = ok.as === "signed" ? signed! : guest!;

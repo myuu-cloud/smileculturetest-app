@@ -2,21 +2,21 @@
 // /q/<slug> is one organization's quiz; /admin?org=<slug> is its Admin. Without either it is the home organization.
 const HOME_ORG='smileculture',QTITLE='ในทีมนี้ คุณคือมนุษย์ออฟฟิศแบบไหน?',IN_ADMIN=/^\/admin/.test(location.pathname);
 let QINFO={state:'open',org:null},DRAFT_REV=0;
-const orgSlug=()=>ME.org?ME.org.slug:HOME_ORG,orgLink=s=>s===HOME_ORG?'':'/q/'+s,can=f=>!ME.can||ME.can[f]!==false;
+const orgSlug=()=>ME.org?ME.org.slug:HOME_ORG,orgLink=s=>s===HOME_ORG?'':'/q/'+s,adminLink=s=>'/admin'+(s===HOME_ORG?'':'?org='+encodeURIComponent(s)),can=f=>!ME.can||ME.can[f]!==false;
 const thDay=d=>new Date(d+'T00:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Bangkok'});
 const mailDomains=m=>String((m||{}).domains||'').toLowerCase().split(/[,;\s]+/).map(x=>x.replace(/^@/,'')).filter(Boolean);
 
 // ---------- player
-function orgCfg(){const m=CFG.meta||{},H=document.documentElement;H.classList.toggle('noteam',m.team===false);H.classList.toggle('once',m.once===true);if(m.team===false)PTEAM='';
+function orgCfg(){const al=$('admLink');if(al)al.href=adminLink(window.__org||HOME_ORG);const m=CFG.meta||{},H=document.documentElement;H.classList.toggle('noteam',m.team===false);H.classList.toggle('once',m.once===true);if(m.team===false)PTEAM='';
  if(OBASE&&QINFO.org){const b=$('hBrand');let t=b.querySelector('.obn');if(!t){t=document.createElement('b');t.className='obn';b.appendChild(t);b.classList.add('org')}t.textContent=QINFO.org.name;document.title=QTITLE+' · '+QINFO.org.name}}
-// an organization's own title and tagline replace the animated default once HR changes them
+// an organization's own title and tagline replace the animated default once an admin changes them
 function orgHero(){const m=CFG.meta||{};if(!OBASE)return;if(m.title&&m.title!==QTITLE)$('hTitle').textContent=m.title;if(m.sub&&m.title!==QTITLE)$('hSub').textContent=m.sub}
 // true = there is nothing to play here, and the page says why
-function orgStop(){const T={noorg:['ไม่พบควิซนี้','ตรวจลิงก์อีกครั้ง หรือขอลิงก์ใหม่จาก HR'],unpublished:['ควิซนี้ยังไม่เปิดให้เล่น','รอ HR เปิดควิซ แล้วเข้าลิงก์เดิมได้เลย']}[QINFO.state];if(!T||IN_ADMIN)return false;
+function orgStop(){const T={noorg:['ไม่พบควิซนี้','ตรวจลิงก์อีกครั้ง หรือขอลิงก์ใหม่จาก Admin'],unpublished:['ควิซนี้ยังไม่เปิดให้เล่น','รอ Admin เปิดควิซ แล้วเข้าลิงก์เดิมได้เลย']}[QINFO.state];if(!T||IN_ADMIN)return false;
  document.querySelectorAll('#vHome,#vQuiz,#vResult,#playCta').forEach(x=>x.hidden=true);const d=document.createElement('main');d.className='qstop';d.innerHTML=`<h1>${T[0]}</h1><p>${T[1]}</p>${ME.isAdmin?'<a class="btn primary" href="/admin">เปิดหน้า Admin</a>':''}`;document.body.appendChild(d);document.title=T[0];return true}
 // start page: closed, not open yet, wrong Google account, or already played once
 function orgStart(answered){const m=CFG.meta||{},b=$('startBtn'),a=$('altBtn'),t=$('loginNote'),back=backTo(),stop=()=>{b.hidden=true;b.onclick=null;document.documentElement.classList.add('nostart')},say=x=>{stop();a.hidden=true;t.hidden=false;t.textContent=x};
- b.hidden=false;document.documentElement.classList.remove('nostart');const old=$('swapAcc');if(old)old.remove();t.textContent='ควิซนี้ต้องเข้าสู่ระบบก่อนเล่น';if(back)return;
+ b.hidden=false;document.documentElement.classList.remove('nostart');const old=$('swapAcc');if(old)old.remove();t.textContent='ควิซนี้ต้องเข้าสู่ระบบก่อนเล่น';if(back){t.hidden=false;t.textContent='ใช้อีเมลที่มีสิทธิ์ Admin เพื่อเปิดหน้าจัดการ';return}
  if(QINFO.state==='closed')return say('ควิซนี้ปิดรับคำตอบแล้ว');
  if(QINFO.state==='soon')return say('เปิดให้เล่น '+thDay(m.opens));
  if(m.login==='domain'){const D=mailDomains(m).map(x=>'@'+x).join(' หรือ '),mine=ME.signedIn&&mailDomains(m).includes(String(ME.email).split('@').pop());
@@ -35,8 +35,11 @@ function sheet(cls,label,html,onClose){document.querySelectorAll('.shsheet').for
  const close=()=>{d.remove();removeEventListener('keydown',key);if(from&&from.isConnected)from.focus({preventScroll:true});if(onClose)onClose()};
  const key=e=>{if(e.key==='Escape')return close();if(e.key!=='Tab')return;const F=[...d.querySelectorAll('button,input,a[href],textarea,select')].filter(x=>x.offsetParent&&!x.disabled),n=F.indexOf(document.activeElement);if(e.shiftKey?n<=0:n===F.length-1){e.preventDefault();F[e.shiftKey?F.length-1:0].focus()}};
  addEventListener('keydown',key);d.querySelector('.shx').onclick=close;d.querySelector('.shbg').onclick=close;document.body.appendChild(d);return{el:d,close}}
+// signed in, but this account manages nothing: say so, and offer another account
+function noAccess(){const s=sheet('','ยังไม่มีสิทธิ์ Admin',`<h3>อีเมลนี้ยังไม่มีสิทธิ์ Admin</h3><p>คุณเข้าด้วย ${esc(ME.email)} ถ้าเป็นคนดูแลควิซ ให้ Admin System เพิ่มอีเมลนี้ หรือเข้าด้วยบัญชีอื่น</p><button type="button" class="btn primary" data-sw>เปลี่ยนบัญชี</button><button type="button" class="btn quiet" data-no>ไปหน้าควิซ</button>`);
+ s.el.querySelector('[data-sw]').onclick=()=>signIn('/admin',true);s.el.querySelector('[data-no]').onclick=s.close;s.el.querySelector('[data-sw]').focus()}
 // another admin saved first: nothing is overwritten until this person chooses
-function askConflict(j){return new Promise(res=>{let pick='';const s=sheet('','มีคนบันทึกไปก่อนคุณ',`<h3>มีคนบันทึกไปก่อนคุณ</h3><p>${esc(j.by||'HR อีกคน')} บันทึกเมื่อ ${esc(fmtDT(j.at))} ถ้าบันทึกทับ งานของเขาจะหายไป</p><button type="button" class="btn primary" data-p="theirs">เปิดของล่าสุด</button><button type="button" class="btn quiet" data-p="mine">บันทึกทับด้วยของฉัน</button><p class="shs">ถ้าเปิดของล่าสุด สิ่งที่คุณแก้ค้างไว้จะหายไป</p>`,()=>res(pick));
+function askConflict(j){return new Promise(res=>{let pick='';const s=sheet('','มีคนบันทึกไปก่อนคุณ',`<h3>มีคนบันทึกไปก่อนคุณ</h3><p>${esc(j.by||'Admin อีกคน')} บันทึกเมื่อ ${esc(fmtDT(j.at))} ถ้าบันทึกทับ งานของเขาจะหายไป</p><button type="button" class="btn primary" data-p="theirs">เปิดของล่าสุด</button><button type="button" class="btn quiet" data-p="mine">บันทึกทับด้วยของฉัน</button><p class="shs">ถ้าเปิดของล่าสุด สิ่งที่คุณแก้ค้างไว้จะหายไป</p>`,()=>res(pick));
  s.el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pick=b.dataset.p;s.close()});s.el.querySelector('[data-p]').focus()})}
 async function saveConfig(path,config,method){const send=rev=>API(path,{config,rev},method);
  try{const r=await send(DRAFT_REV);if(r.rev)DRAFT_REV=r.rev;return r}
@@ -45,7 +48,7 @@ async function saveConfig(path,config,method){const send=rev=>API(path,{config,r
 
 // ---------- settings: how people get in
 function loginPanel(m){const k=m.login==='domain'?'domain':loginMode(m),g=m.first==='google',o=(n,v,on,t,s='')=>`<label><input type="radio" name="${n}" value="${v}" ${on?'checked':''}><span>${t}${s?`<small>${s}</small>`:''}</span></label>`;
- if(!can('settings'))return'<section class="panel"><h2>การเข้าเล่น</h2><p class="note">ผู้ดูแลระบบเป็นคนตั้งค่าส่วนนี้ให้องค์กรคุณ</p></section>';
+ if(!can('settings'))return'<section class="panel"><h2>การเข้าเล่น</h2><p class="note">Admin System เป็นคนตั้งค่าส่วนนี้ให้องค์กรคุณ</p></section>';
  const S='เริ่มเล่น',G='เข้าสู่ระบบด้วย Google',D=mailDomains(m),pv=k==='google'||k==='domain'?`<span class="on">${G}</span><small>${k==='domain'?'ใช้อีเมล '+esc(D.length?D.map(x=>'@'+x).join(' หรือ '):'@company.com')+' เพื่อเข้าเล่น':'ควิซนี้ต้องเข้าสู่ระบบก่อนเล่น'}</small>`:k==='guest'?`<span class="on">${S}</span>`:`<span class="on">${g?G:S}</span><span>${g?S:G}</span>`;
  return`<section class="panel" id="lgPanel"><h2>การเข้าเล่น</h2><p class="note" style="margin-bottom:14px">มีผลกับคนที่เล่นหลังจากกดเผยแพร่ คนที่ไม่ล็อกอิน ช่องอีเมลในตารางผลจะเป็น -</p><div class="lgset"><div><fieldset><legend>ต้องล็อกอินไหม</legend>${o('login','both',k==='both','เล่นได้เลย หรือจะล็อกอินก็ได้')}${o('login','guest',k==='guest','เล่นได้เลย ไม่มีปุ่มล็อกอิน')}${o('login','google',k==='google','ต้องล็อกอินก่อนเล่น')}${o('login','domain',k==='domain','เฉพาะอีเมลบริษัท','ต้องเป็นอีเมลที่ใช้กับ Google ได้')}</fieldset>
  ${k==='domain'?`<div class="field"><label for="lgDom">อีเมลลงท้ายด้วย</label><input id="lgDom" data-lg="domains" value="${esc(m.domains||'')}" placeholder="company.com" autocomplete="off" spellcheck="false"></div>`:''}
@@ -59,26 +62,26 @@ function accessErrs(m={}){const out=[];if(m.login==='domain'&&!mailDomains(m).le
 
 // ---------- Admin shell: which organization, what is left to do
 function orgHead(){if(!ME.org)return;const top=document.querySelector('#vAdmin .adm-top>div:not(.adm-crew)'),bar=$('admTabs');if(!top||$('orgBar'))return;
- const many=(ME.orgs||[]).length>1;top.querySelector('.eyebrow').textContent=ME.superAdmin?'ผู้ดูแลระบบ':'สำหรับ HR';
+ const many=(ME.orgs||[]).length>1;top.querySelector('.eyebrow').textContent=ME.superAdmin?'Admin System':'Admin';
  top.insertAdjacentHTML('beforeend',`<div id="orgBar" class="orgbar">${many?`<label for="orgSel">องค์กร</label><select id="orgSel">${ME.orgs.map(o=>`<option value="${esc(o.slug)}" ${o.slug===ME.org.slug?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:`<b>${esc(ME.org.name)}</b>`}<button type="button" class="link" id="howBtn">คู่มือ</button></div>`);
  if(many)$('orgSel').onchange=e=>{const s=e.target.value;if(ADM.dirty&&!confirmLeave(e.target))return;goOrg(s)};
  $('howBtn').onclick=()=>hrGuide(false);
  if(ME.superAdmin)bar.insertAdjacentHTML('afterbegin','<button data-tab="orgs">องค์กรทั้งหมด</button>');
  if(!can('edit'))['cultures','chars','questions'].forEach(t=>bar.querySelector(`[data-tab=${t}]`).hidden=true);
- bar.insertAdjacentHTML('afterend','<div id="orgProg" hidden></div>')}
+ bar.insertAdjacentHTML('beforeend','<button data-tab="history">ประวัติการแก้ไข</button>');bar.insertAdjacentHTML('afterend','<div id="orgProg" hidden></div>')}
 const goOrg=(s,path='/admin')=>{location.href=path+'?org='+encodeURIComponent(s)};
 function confirmLeave(sel){sheet('','ยังไม่ได้บันทึก','<h3>ยังไม่ได้บันทึกสิ่งที่แก้ไว้</h3><p>ถ้าเปลี่ยนองค์กรตอนนี้ สิ่งที่แก้ค้างไว้จะหายไป</p><button type="button" class="btn primary" data-stay>อยู่หน้านี้ต่อ</button><button type="button" class="btn quiet" data-go>เปลี่ยนองค์กร</button>',()=>{sel.value=ME.org.slug});
  const d=document.querySelector('.shsheet'),s=sel.value;d.querySelector('[data-stay]').onclick=()=>d.querySelector('.shx').click();d.querySelector('[data-go]').onclick=()=>goOrg(s);return false}
 const isLive=()=>QINFO.state!=='unpublished',seenKey=k=>'cq-hr-'+k+'-'+orgSlug();
-function orgProg(){setTimeout(guideAuto);const el=$('orgProg');if(!el)return;document.documentElement.classList.toggle('orgs-tab',ADM.tab==='orgs');if(ADM.tab==='settings')ls.set(seenKey('set'),1);
- if(isLive()||ADM.tab==='orgs'||!ADM.draft){el.hidden=true;return}
+function orgProg(){setTimeout(guideAuto);const el=$('orgProg');if(!el)return;document.documentElement.classList.toggle('orgs-tab',ADM.tab==='orgs'||ADM.tab==='history');if(ADM.tab==='settings')ls.set(seenKey('set'),1);
+ if(isLive()||ADM.tab==='orgs'||ADM.tab==='history'||!ADM.draft){el.hidden=true;return}
  const cs=D().cultures,S=[['cultures','ใส่ Culture',cs.length>=MIN_C&&cs.every(c=>String(c.name||'').trim()&&String(c.def||'').trim())],['questions','ตรวจคำถาม',!missingSlots().length&&cs.length>=MIN_C],['settings','ตั้งค่าการเล่น',!!ls.get(seenKey('set'))],['','เผยแพร่',false]],left=S.filter(x=>!x[2]).length;
  el.hidden=false;el.innerHTML=`<b>เหลืออีก ${left} ขั้น</b><ol>${S.map(([t,n,ok])=>`<li class="${ok?'ok':''}">${t&&can(t==='settings'?'settings':'edit')?`<button type="button" class="link" data-step="${t}">${n}</button>`:`<span>${n}</span>`}</li>`).join('')}</ol>`;
  el.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>goTab(b.dataset.step))}
 
 function blankDraft(){const m=D().meta;D().cultures=[];D().questions=[];D().perPair=1;for(let i=0;i<MIN_C;i++)newCultureDef();D().meta=m;setDirty(true);goTab('cultures');toast('เริ่มจาก 3 Culture เปล่า ยังไม่บันทึกจนกว่าจะกดบันทึกร่าง')}
 
-// ---------- super admin: all organizations
+// ---------- Admin System: all organizations
 const FEAT=[['edit','แก้ Culture ตัวละคร และคำถาม'],['settings','ตั้งค่าการเข้าเล่น'],['team','ใช้ลิงก์ทีม'],['ai','ใช้ AI ช่วย']];
 async function loadOrgs(){try{ADM.orgs=(await API('/api/admin/orgs')).orgs;ADM.orgErr=''}catch(e){ADM.orgErr='โหลดรายชื่อองค์กรไม่สำเร็จ'}if(ADM.tab==='orgs')renderAdmin()}
 function admOrgs(){if(ADM.orgErr)return`<p class="empty">${ADM.orgErr} <button class="link" data-act="orgReload">ลองใหม่</button></p>`;if(!ADM.orgs){loadOrgs();return'<p class="empty">กำลังโหลด…</p>'}
@@ -86,9 +89,9 @@ function admOrgs(){if(ADM.orgErr)return`<p class="empty">${ADM.orgErr} <button c
  return`<div class="adm-sec"><div class="kpis"><div class="kpi"><b>${L.length}</b><span>องค์กร</span></div><div class="kpi"><b>${sum}</b><span>คนที่เล่นแล้วทั้งหมด</span></div><div class="kpi"><b>${L.filter(o=>o.active&&o.published).length}</b><span>องค์กรที่เปิดให้เล่นอยู่</span></div></div>
  <div class="row"><button class="btn primary sm" data-act="orgNew">+ เพิ่มองค์กร</button></div>
  ${L.map((o,i)=>{const st=!o.active?['off','ปิดอยู่']:!o.published?['wait','ยังไม่เผยแพร่']:['on','เปิดอยู่'],link=location.origin+orgLink(o.slug);
- return`<section class="panel orgc"><div class="orgt"><h2>${esc(o.name)}</h2><span class="ost ${st[0]}">${st[1]}</span></div><p class="note">${o.people} คนเล่นแล้ว${o.lastAt?' · ล่าสุด '+esc(fmtDT(o.lastAt)):''} · HR ${o.emails.length?esc(o.emails.join(', ')):o.slug===HOME_ORG?'ตามรายชื่อที่ตั้งไว้บนเซิร์ฟเวอร์':'ยังไม่ได้เพิ่ม'}</p>
- <div class="share"><div class="ln"><code>${esc(link)}</code><button class="btn quiet sm" data-copy="${esc(orgLink(o.slug))}">คัดลอกลิงก์</button></div></div>
- <div class="row"><button class="btn quiet sm" data-orgres="${esc(o.slug)}">ดูผล</button><button class="btn quiet sm" data-orggo="${esc(o.slug)}">จัดการควิซ</button><button class="btn quiet sm" data-orgedit="${i}">HR และสิทธิ์</button></div></section>`}).join('')}</div>`}
+ return`<section class="panel orgc"><div class="orgt"><h2>${esc(o.name)}</h2><span class="ost ${st[0]}">${st[1]}</span></div><p class="note">${o.people} คนเล่นแล้ว${o.lastAt?' · ล่าสุด '+esc(fmtDT(o.lastAt)):''} · Admin ${o.emails.length?esc(o.emails.join(', ')):o.slug===HOME_ORG?'ตามรายชื่อที่ตั้งไว้บนเซิร์ฟเวอร์':'ยังไม่ได้เพิ่ม'}</p>
+ <div class="share olinks"><div><b>ลิงก์สำหรับคนเล่น</b><div class="ln"><code>${esc(link)}</code><button class="btn quiet sm" data-copy="${esc(orgLink(o.slug))}">คัดลอกลิงก์คนเล่น</button></div></div><div><b>ลิงก์สำหรับ Admin</b><div class="ln"><code>${esc(location.origin+adminLink(o.slug))}</code><button class="btn quiet sm" data-copy="${esc(adminLink(o.slug))}">คัดลอกลิงก์ Admin</button></div></div></div>
+ <div class="row"><button class="btn quiet sm" data-orgres="${esc(o.slug)}">ดูผล</button><button class="btn quiet sm" data-orggo="${esc(o.slug)}">จัดการควิซ</button><button class="btn quiet sm" data-orgedit="${i}">Admin และสิทธิ์</button></div></section>`}).join('')}</div>`}
 function wireOrgs(){const b=$('admBody'),on=(q,f)=>b.querySelectorAll(q).forEach(x=>x.onclick=()=>f(x));
  on('[data-act=orgReload]',()=>{ADM.orgErr='';ADM.orgs=null;renderAdmin()});on('[data-act=orgNew]',()=>orgForm());on('[data-orgedit]',x=>orgForm(ADM.orgs[+x.dataset.orgedit]));on('[data-orgres]',x=>goOrg(x.dataset.orgres,'/admin/results'));on('[data-orggo]',x=>goOrg(x.dataset.orggo))}
 const ORG_ERR={slug:'ลิงก์ใช้ได้แค่ a-z 0-9 และ - ยาว 2 ตัวขึ้นไป',taken:'มีองค์กรใช้ลิงก์นี้แล้ว',name:'ใส่ชื่อองค์กร'};
@@ -96,8 +99,8 @@ function orgForm(o){const neu=!o,home=o&&o.slug===HOME_ORG;o=o||{name:'',slug:''
  const s=sheet('orgf',neu?'เพิ่มองค์กร':o.name,`<form novalidate><h3>${neu?'เพิ่มองค์กร':esc(o.name)}</h3>
  <div><label for="ofN">ชื่อองค์กร</label><input id="ofN" maxlength="60" value="${esc(o.name)}" autocomplete="off"></div>
  ${neu?`<div><label for="ofS">ลิงก์</label><div class="ofs"><span>${esc(location.host)}/q/</span><input id="ofS" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="company"></div></div>`:''}
- <div><label for="ofE">อีเมล HR</label><textarea id="ofE" rows="3" placeholder="hr@company.com" spellcheck="false">${esc(o.emails.join('\n'))}</textarea><p class="shs">บรรทัดละ 1 อีเมล ต้องเป็นอีเมลที่ใช้กับ Google ได้</p></div>
- <fieldset><legend>HR ทำอะไรได้บ้าง</legend>${FEAT.map(([k,t])=>`<label class="ck"><input type="checkbox" name="${k}" ${o.features[k]!==false?'checked':''}><span>${t}</span></label>`).join('')}</fieldset>
+ <div><label for="ofE">อีเมล Admin</label><textarea id="ofE" rows="3" placeholder="admin@company.com" spellcheck="false">${esc(o.emails.join('\n'))}</textarea><p class="shs">บรรทัดละ 1 อีเมล ต้องเป็นอีเมลที่ใช้กับ Google ได้</p></div>
+ <fieldset><legend>Admin ทำอะไรได้บ้าง</legend>${FEAT.map(([k,t])=>`<label class="ck"><input type="checkbox" name="${k}" ${o.features[k]!==false?'checked':''}><span>${t}</span></label>`).join('')}</fieldset>
  ${neu||home?'':`<fieldset><legend>สถานะ</legend><label class="ck"><input type="checkbox" name="active" ${o.active?'checked':''}><span>เปิดให้เล่น</span></label></fieldset>`}
  <p class="ofe" role="alert" hidden></p><button class="btn primary">${neu?'สร้างองค์กร':'บันทึก'}</button></form>`),f=s.el.querySelector('form'),er=s.el.querySelector('.ofe'),n=$('ofN'),sl=$('ofS');
  if(sl){let own=false;sl.oninput=()=>{own=true;sl.value=sl.value.toLowerCase().replace(/[^a-z0-9-]/g,'')};n.oninput=()=>{if(!own)sl.value=n.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)}}
@@ -105,5 +108,5 @@ function orgForm(o){const neu=!o,home=o&&o.slug===HOME_ORG;o=o||{name:'',slug:''
   if(bad)return fail('อีเมลนี้ไม่ถูกต้อง: '+bad);btn.disabled=true;
   const features=Object.fromEntries(FEAT.map(([k])=>[k,f.elements[k].checked])),slug=neu?sl.value:o.slug;
   try{ADM.orgs=(await API('/api/admin/orgs',{create:neu,slug,name:n.value.trim(),emails:raw,features,active:f.elements.active?f.elements.active.checked:true})).orgs}catch(x){return fail(ORG_ERR[x.code]||'บันทึกไม่สำเร็จ ลองอีกครั้ง')}
-  s.close();if(neu&&ME.orgs&&!ME.orgs.some(x=>x.slug===slug)){ME.orgs.push({slug,name:n.value.trim()});const b=$('orgBar');if(b){b.remove();document.querySelector('#admTabs [data-tab=orgs]').remove();$('orgProg').remove();orgHead();document.querySelector('#admTabs [data-tab=orgs]').classList.add('on')}}
-  renderAdmin();toast(neu?'สร้างแล้ว ส่งลิงก์ '+location.host+'/admin ให้ HR เข้าไปตั้งควิซได้เลย':'บันทึกแล้ว')}}
+  s.close();if(neu&&ME.orgs&&!ME.orgs.some(x=>x.slug===slug)){ME.orgs.push({slug,name:n.value.trim()});const b=$('orgBar');if(b){b.remove();document.querySelectorAll('#admTabs [data-tab=orgs],#admTabs [data-tab=history]').forEach(x=>x.remove());$('orgProg').remove();orgHead();document.querySelector('#admTabs [data-tab=orgs]').classList.add('on')}}
+  renderAdmin();toast(neu?'สร้างแล้ว ส่งลิงก์สำหรับ Admin ให้คนที่ดูแลควิซได้เลย':'บันทึกแล้ว')}}

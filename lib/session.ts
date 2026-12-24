@@ -18,7 +18,9 @@ export async function adminOrg(req: Request, email: string): Promise<{ orgs: Org
 export async function adminOnly(req: Request) {
   const u = await me(); if (!u) return { res: denied(false) };
   const a = await adminOrg(req, u.email); if (!a.org) return { res: denied(true) };
-  // the super admin is never limited by an organization's own switches
-  return { u, org: a.org, superAdmin: a.superAdmin, can: (f: keyof Org["features"]) => a.superAdmin || a.org!.features[f] };
+  // who to name in the history
+  const by = { org: a.org.slug, email: u.email, name: u.name, system: a.superAdmin };
+  // the Admin System is never limited by an organization's own switches
+  return { u, by, org: a.org, superAdmin: a.superAdmin, can: (f: keyof Org["features"]) => a.superAdmin || a.org!.features[f] };
 }
 export async function superOnly() { const u = await me(); return u && isSuper(u.email) ? { u } : { res: denied(!!u) }; }

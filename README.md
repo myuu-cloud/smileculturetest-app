@@ -8,8 +8,9 @@ The Culture quiz (felt 3D characters, Studio, Admin) as a Vercel app with option
 | `/quiz` | signed-in users | the quiz |
 | `/result` | signed-in users | own latest result |
 | `/q/<slug>` | everyone | the quiz of one organization |
-| `/admin`, `/admin/results`, `/admin/settings` | HR of an organization (`?org=<slug>`) | HR dashboard |
-| `/admin/orgs` | super admin | all organizations |
+| `/admin`, `/admin/results`, `/admin/settings` | Admin of an organization (`?org=<slug>`) | dashboard |
+| `/admin/history` | Admin | who changed what |
+| `/admin/orgs` | Admin System | all organizations |
 
 ## How it works
 
@@ -21,9 +22,10 @@ The Culture quiz (felt 3D characters, Studio, Admin) as a Vercel app with option
 
 ### Organizations
 
-- The original site (`/`, `/play`) is the home organization `smileculture`. Every other organization has its own quiz, link, results and HR emails, and starts as an unpublished copy of the home quiz.
-- **Super admin**: `SUPER_ADMIN_EMAILS`; while that is not set, everyone in `ADMIN_EMAILS`. Creates organizations, adds HR emails and switches off what HR may do (`lib/orgs.ts`). `ADMIN_EMAILS` always manages the home organization.
-- **HR** sees only their own organization; every admin API checks this on the server (`lib/session.ts`).
+- The original site (`/`, `/play`) is the home organization `smileculture`. Every other organization has its own quiz, link, results and admin emails, and starts as an unpublished copy of the home quiz.
+- **Admin System**: `SUPER_ADMIN_EMAILS`; while that is not set, everyone in `ADMIN_EMAILS`. Creates organizations, adds admin emails and switches off what they may do (`lib/orgs.ts`). `ADMIN_EMAILS` always manages the home organization.
+- **Admin** sees only their own organization; every admin API checks this on the server (`lib/session.ts`).
+- **History**: every save, publish and organization change is stored with the person's email and what is different (`lib/history.ts`, table `history`), in the same transaction as the change. Admins see their own organization, the Admin System sees all.
 - Access rules (sign-in, company email, nickname, one attempt, team link, dates) are part of the published config and enforced in `lib/rules.ts`.
 - Client code: `scripts/org-client.js` and `.css`, inlined into `public/app.html` by `port-client.py`.
 
@@ -82,7 +84,7 @@ npm test                     # TEST_POSTGRES_URL=... also runs the database test
    |---|---|---|
    | `AUTH_SECRET` | secret A | secret B |
    | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | prod client | prod or preview client |
-   | `ADMIN_EMAILS` | HR admins | testers |
+   | `ADMIN_EMAILS` | Admins | testers |
    | `GOOGLE_SHEETS_CLIENT_EMAIL` / `GOOGLE_SHEETS_PRIVATE_KEY` | service account | service account (or a separate one) |
    | `GOOGLE_SHEETS_SPREADSHEET_ID` | **Production** sheet ID | **Test** sheet ID |
    | `PRODUCTION_SPREADSHEET_ID` | Production sheet ID | Production sheet ID |

@@ -11,7 +11,7 @@ export type Decision = { action: "next" | "rewrite" | "redirect" | "forbid"; to?
 export function routeDecision(path: string, email: string | null, search = ""): Decision {
   const page = path === "/" || path === "/play" || path === "/quiz" || path === "/result" || /^\/q\/[^/]+(\/quiz|\/result)?$/.test(path) || path === "/admin" || path.startsWith("/admin/");
   if (!page) return { action: "next" };
-  // playing needs no sign-in; when HR asks for one, the page shows only the Google button and the submit API checks again
+  // playing needs no sign-in; when an admin asks for one, the page shows only the Google button and the submit API checks again
   if (!path.startsWith("/admin")) return { action: "rewrite", to: "/app.html" };
   if (!email) return { action: "redirect", to: "/?signin=" + encodeURIComponent(path + search) };
   // the page itself holds no data; which organizations this person manages is decided by the admin APIs (lib/session.ts)

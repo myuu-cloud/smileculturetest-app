@@ -8,7 +8,7 @@ export function allAttempts(attemptRows: string[][], playRows: string[][]): Atte
   const plays = parsePlays(playRows), name = new Map(plays.map((p) => [p.play_id, p.name])), list = parseAttempts(attemptRows), have = new Set(list.map((a) => a.attempt_id));
   // a guest may add or fix the nickname after the result was saved
   const now = list.map((a) => (a.user_id.startsWith(GUEST) && name.get(a.attempt_id) ? { ...a, display_name: name.get(a.attempt_id)! } : a));
-  // those players were told only their character is kept, so their team nickname is not shown to HR
+  // those players were told only their character is kept, so their team nickname is not shown to admins
   const old = plays.filter((p) => !isSeat(p) && !have.has(p.play_id)).map((p): Attempt => { const top = p.top3.split(",").filter(Boolean);
     return { submission_id: "", attempt_id: p.play_id, user_id: "play:" + p.play_id, email: "-", display_name: NO_NAME, attempt_number: "1", started_at: p.played_at, completed_at: p.played_at, duration_seconds: "0",
       total_score: "0", maximum_score: "0", main_result: p.main, secondary_result: top[1] || p.main, answers_json: "", result_json: "{}", quiz_version: "", status: "completed", created_at: p.played_at, org: p.org }; });

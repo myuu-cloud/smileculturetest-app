@@ -1,10 +1,11 @@
-import { dbUrl, schemaName, sql } from "./db.ts";
+import { addHistory, dbUrl, schemaName, sql } from "./db.ts";
+import { diffOrg, type Entry } from "./history.ts";
 import { isAdminEmail } from "./access.ts";
 
-// Each organization has its own quiz, link (/q/<slug>), results and HR admins. The original site is the home organization.
+// Each organization has its own quiz, link (/q/<slug>), results and admins. The original site is the home organization.
 export const HOME = "smileculture";
 export const SLUG = /^[a-z0-9](?:-?[a-z0-9]){1,29}$/;
-// What the super admin lets an organization's HR do. Everything is on unless switched off.
+// What the Admin System lets an organization's admins do. Everything is on unless switched off.
 export const FEATURES = ["edit", "settings", "team", "ai"] as const;
 export type Features = Record<(typeof FEATURES)[number], boolean>;
 export type Org = { slug: string; name: string; active: boolean; features: Features };
@@ -38,15 +39,18 @@ export async function listOrgs() {
     from ${T("orgs")} o order by o.slug <> ${HOME}, o.created_at desc`;
   return rows.map((r) => ({ ...toOrg(r), people: r.people as number, lastAt: (r.last_at as string) || "", published: r.published === true || r.slug === HOME, emails: r.emails as string[] }));
 }
-export async function saveOrg(o: { slug: string; name: string; active: boolean; features: Features; emails: string[] }, create: boolean) {
+export async function saveOrg(o: { slug: string; name: string; active: boolean; features: Features; emails: string[] }, create: boolean, by: Pick<Entry, "email" | "name" | "system">) {
   return sql().begin(async (q) => {
     const t = (n: string) => q`${q(schemaName())}.${q(n)}`, f = JSON.stringify(o.features);
+    const [was] = await q`select * from ${t("orgs")} where slug = ${o.slug} for update`, emails = (await q`select email from ${t("org_admins")} where org = ${o.slug} order by email`).map((x) => String(x.email));
     const r = create
       ? await q`insert into ${t("orgs")} (slug, name, active, features) values (${o.slug}, ${o.name}, ${o.active}, ${f}) on conflict do nothing returning slug`
       : await q`update ${t("orgs")} set name = ${o.name}, active = ${o.active}, features = ${f} where slug = ${o.slug} returning slug`;
     if (!r.length) return false;
     await q`delete from ${t("org_admins")} where org = ${o.slug}`;
     if (o.emails.length) await q`insert into ${t("org_admins")} ${q(o.emails.map((email) => ({ org: o.slug, email })))}`;
+    const changes = diffOrg(create ? null : { ...toOrg(was), emails }, o);
+    if (create || changes.length) await addHistory(q, { ...by, org: o.slug, action: create ? "org_create" : "org_edit", changes });
     return true;
   });
 }

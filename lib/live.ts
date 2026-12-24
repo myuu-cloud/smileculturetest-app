@@ -8,7 +8,7 @@ import fallback from "./default-config.json";
 export const configKey = (org: string, kind: "live" | "draft") => (org === HOME ? kind : org + ":" + kind);
 
 // Published quiz. Before the home organization publishes anything it is the built-in default (same as the client's DEFAULT_CFG);
-// any other organization has no quiz until its HR publishes one.
+// any other organization has no quiz until its admins publish one.
 export async function liveConfig(org: string): Promise<Config | null> {
   const c = await readConfig(store, configKey(org, "live"));
   return c && Array.isArray(c.cultures) && c.cultures.length >= 2 ? c : org === HOME ? (fallback as Config) : null;
