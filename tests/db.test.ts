@@ -17,7 +17,7 @@ const memory = (tabs: Record<string, string[][]> = {}) => {
   const s: Store = { async read(t) { return (tabs[t] ?? []).map((r) => [...r]); }, async append(t, rows) { (tabs[t] ??= []).push(...rows.map((r) => r.map(String))); }, async replace(t, rows) { tabs[t] = rows.map((r) => r.map(String)); } };
   return { tabs, s };
 };
-const row = (id: string, user: string, at: string) => ATTEMPT_HEADERS.map((h) => ({ submission_id: "s-" + id, attempt_id: id, user_id: user, email: "-", display_name: "มายด์", attempt_number: "1", completed_at: at, started_at: at, created_at: at, duration_seconds: "1", total_score: "3", maximum_score: "9", main_result: "wow", secondary_result: "speed", answers_json: "{}", result_json: "{}", quiz_version: "1", status: "completed" })[h]);
+const row = (id: string, user: string, at: string) => ATTEMPT_HEADERS.map((h) => ({ submission_id: "s-" + id, attempt_id: id, user_id: user, email: "-", display_name: "มายด์", attempt_number: "1", completed_at: at, started_at: at, created_at: at, duration_seconds: "1", total_score: "3", maximum_score: "9", main_result: "wow", secondary_result: "speed", answers_json: "{}", result_json: "{}", quiz_version: "1", status: "completed", org: "" })[h]);
 const cfg = { version: 1, cultures: [{ id: "wow" }, { id: "speed" }, { id: "smile" }], questions: [{ a: "wow", b: "speed" }, { a: "wow", b: "smile" }, { a: "speed", b: "smile" }] };
 const qs = liveQuestions(cfg), answers = { order: qs.map((q) => q.id), swap: Object.fromEntries(qs.map((q) => [q.id, false])), ans: Object.fromEntries(qs.map((q) => [q.id, -3])) };
 
@@ -42,7 +42,7 @@ test("database: import, play, back up", { skip: !url && "TEST_POSTGRES_URL not s
   assert.equal(parseAttempts(await dbStore.read("Attempts")).length, 2);
   await assert.rejects(submitAttempt(dbStore, { user: { id: "u2", email: "-", name: "x" }, attemptId: "new-att-1", startedAt: "", answers, cfg }), /another user/);
 
-  await savePlay(dbStore, { play_id: "play-0001", played_at: "", main: "wow", top3: "wow", team: "", name: "บอสใหม่" });
+  await savePlay(dbStore, { play_id: "play-0001", played_at: "", main: "wow", top3: "wow", team: "", name: "บอสใหม่", org: "" });
   await saveTeamName(dbStore, { team: "team01", name: "ทีมเรา" });
   const plays = await dbStore.read("Plays");
   assert.equal(teamName(plays, "team01"), "ทีมเรา"); assert.deepEqual(parsePlays(plays).map((p) => [p.name, p.team]), [["บอสใหม่", "team01"]]);
@@ -55,6 +55,23 @@ test("database: import, play, back up", { skip: !url && "TEST_POSTGRES_URL not s
   assert.equal(parseAttempts(await dbStore.read("Attempts")).length, 3); assert.equal(tabs.Attempts.length, 4);
   assert.deepEqual(await copyToSheet(dbStore, s), { attempts: 0, plays: 0 });
   assert.equal((await readConfig(s, "live")).b, 1); assert.equal((await readConfig(s, "draft")).x, "y");
+
+  // organizations never see each other's rows, and the same person can play in both
+  const { getOrg, orgsFor, saveOrg, cleanFeatures } = await import("../lib/orgs.ts"), { draftInfo, saveDraft } = await import("../lib/db.ts");
+  process.env.ADMIN_EMAILS = "boss@x.com"; process.env.SUPER_ADMIN_EMAILS = "";
+  const acme = { slug: "acme", name: "Acme", active: true, features: cleanFeatures({ ai: false }), emails: ["hr@acme.com"] };
+  assert.equal(await saveOrg(acme, true), true); assert.equal(await saveOrg(acme, true), false);
+  assert.equal((await getOrg("acme"))!.features.ai, false); assert.equal(await getOrg("nope"), null);
+  assert.deepEqual((await orgsFor("hr@acme.com")).map((o) => o.slug), ["acme"]); assert.deepEqual((await orgsFor("boss@x.com")).map((o) => o.slug), ["smileculture", "acme"]); assert.equal((await orgsFor("x@x.com")).length, 0);
+  process.env.SUPER_ADMIN_EMAILS = "me@x.com"; assert.deepEqual((await orgsFor("boss@x.com")).map((o) => o.slug), ["smileculture"]); process.env.SUPER_ADMIN_EMAILS = "";
+  const inAcme = await submitAttempt(dbStore, { user: { id: "u1", email: "-", name: "x" }, attemptId: "acme-att-1", startedAt: "", answers, cfg, org: "acme", once: true });
+  assert.equal(inAcme.attempt.attempt_number, "1");
+  await assert.rejects(submitAttempt(dbStore, { user: { id: "u1", email: "-", name: "x" }, attemptId: "acme-att-2", startedAt: "", answers, cfg, org: "acme", once: true }), /already played/);
+  assert.equal(parseAttempts(await dbStore.read("Attempts", { org: "acme" })).length, 1); assert.equal(parseAttempts(await dbStore.read("Attempts", { org: "smileculture" })).length, 3);
+  // two admins: the second save on an old revision is refused, unless they choose to replace
+  assert.equal(await saveDraft("acme:draft", "{}", 0, "a"), 1); assert.equal(await saveDraft("acme:draft", "{}", 1, "a"), 2);
+  assert.equal(await saveDraft("acme:draft", "{}", 1, "b"), null); assert.equal(await saveDraft("acme:draft", "{}", 0, "b"), null); assert.equal((await draftInfo("acme:draft"))!.by, "a"); assert.equal(await saveDraft("acme:draft", "{}", null, "b"), 3);
+  assert.equal((await copyToSheet(dbStore, s)).attempts, 1); assert.equal(tabs.Attempts.at(-1)!.at(-1), "acme");
 
   // an emptied database must not wipe the copy
   await sql()`truncate quiz_preview.attempts, quiz_preview.plays, quiz_preview.config`;

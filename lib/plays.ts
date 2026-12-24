@@ -2,9 +2,9 @@ import type { Store } from "./sheets.ts";
 
 // Public /play results: no sign-in, no email. One row per play; a later row with the same play_id (a name added) wins.
 export const PLAY_TAB = process.env.GOOGLE_SHEETS_PLAYS_TAB || "Plays";
-export const PLAY_HEADERS = ["play_id", "played_at", "main", "top3", "team", "name"] as const;
+export const PLAY_HEADERS = ["play_id", "played_at", "main", "top3", "team", "name", "org"] as const;
 export const PLAY_IDS = ["learning", "change", "ownership", "positive", "smile", "speed", "values", "wow"];
-export type Play = { play_id: string; played_at: string; main: string; top3: string; team: string; name: string };
+export type Play = { play_id: string; played_at: string; main: string; top3: string; team: string; name: string; org: string };
 
 const ID = /^[A-Za-z0-9-]{8,64}$/, TEAM = /^[a-z0-9]{6,12}$/, CULTURE = /^[a-z0-9_-]{1,40}$/i;
 // keep names short and plain; they are shown to everyone holding the team link
@@ -17,7 +17,7 @@ export function validatePlay(b: unknown): Play | string {
   if (!known(o.main)) return "main required";
   const top3 = Array.isArray(o.top3) ? o.top3.filter(known).slice(0, 3) : [];
   const team = typeof o.team === "string" && TEAM.test(o.team) ? o.team : "";
-  return { play_id: o.playId, played_at: "", main: o.main, top3: top3.join(","), team, name: cleanName(o.name) };
+  return { play_id: o.playId, played_at: "", main: o.main, top3: top3.join(","), team, name: cleanName(o.name), org: "" };
 }
 
 // a seat only places someone on a team board (signed-in results, or a second team), so it is never counted as a play
@@ -48,8 +48,8 @@ export function validateTeamName(b: unknown, list: Play[]): { team: string; name
   if (!list.some((p) => p.team === o.team && p.play_id === o.playId)) return "not in this team";
   return { team: o.team, name };
 }
-export async function saveTeamName(store: Store, t: { team: string; name: string }, now = new Date()) {
-  await store.append(PLAY_TAB, [["t-" + t.team, now.toISOString(), "", "", t.team, t.name]]);
+export async function saveTeamName(store: Store, t: { team: string; name: string }, org = "smileculture", now = new Date()) {
+  await store.append(PLAY_TAB, [["t-" + t.team, now.toISOString(), "", "", t.team, t.name, org]]);
 }
 
 export function playStats(list: Play[], team = "") {
@@ -60,8 +60,8 @@ export function playStats(list: Play[], team = "") {
   return { total: plays.length, byMain, team: members };
 }
 
-export async function savePlay(store: Store, p: Play, now = new Date()) {
-  const rows = await store.read(PLAY_TAB, { any: { play_id: p.play_id } });
+export async function savePlay(store: Store, p: Play, org = "smileculture", now = new Date()) {
+  const rows = await store.read(PLAY_TAB, { org, any: { play_id: p.play_id } });
   if (!rows.length) await store.append(PLAY_TAB, [[...PLAY_HEADERS]]);
-  await store.append(PLAY_TAB, [[p.play_id, now.toISOString(), p.main, p.top3, p.team, p.name]]);
+  await store.append(PLAY_TAB, [[p.play_id, now.toISOString(), p.main, p.top3, p.team, p.name, org]]);
 }

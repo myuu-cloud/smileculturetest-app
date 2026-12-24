@@ -31,17 +31,27 @@ function tableOf(tab: string): Table | null {
 
 // Values stay text, exactly as the Sheet held them (ISO dates sort correctly as text).
 export async function createTables() {
-  const q = sql(), s = schemaName(), cols = (l: readonly string[], key: string) => l.map((c) => `${c} text not null${c === key ? "" : " default ''"}`).join(", ");
+  const q = sql(), s = schemaName(), cols = (l: readonly string[], key: string) => l.map((c) => `${c} text not null${c === key ? "" : c === "org" ? " default 'smileculture'" : " default ''"}`).join(", ");
   await q.unsafe(`
     create schema if not exists ${s};
     create table if not exists ${s}.attempts (seq bigint generated always as identity, ${cols(ATTEMPT_HEADERS, "attempt_id")}, primary key (attempt_id));
     create index if not exists attempts_user on ${s}.attempts (user_id);
     create table if not exists ${s}.plays (seq bigint generated always as identity, ${cols(PLAY_HEADERS, "play_id")}, primary key (play_id, played_at));
     create table if not exists ${s}.config (key text primary key, value text not null);
+    alter table ${s}.attempts add column if not exists org text not null default 'smileculture';
+    alter table ${s}.plays add column if not exists org text not null default 'smileculture';
+    create index if not exists attempts_org on ${s}.attempts (org);
+    create index if not exists plays_org on ${s}.plays (org);
+    alter table ${s}.config add column if not exists rev integer not null default 1, add column if not exists saved_by text not null default '', add column if not exists saved_at timestamptz not null default now();
+    create table if not exists ${s}.orgs (slug text primary key, name text not null, active boolean not null default true, features text not null default '{}', created_at timestamptz not null default now());
+    create table if not exists ${s}.org_admins (org text not null references ${s}.orgs (slug), email text not null, primary key (org, email));
+    insert into ${s}.orgs (slug, name) values ('smileculture', 'smileCULTURE') on conflict do nothing;
     create table if not exists ${s}.meta (key text primary key, at timestamptz not null);
     alter table ${s}.attempts enable row level security;
     alter table ${s}.plays enable row level security;
     alter table ${s}.config enable row level security;
+    alter table ${s}.orgs enable row level security;
+    alter table ${s}.org_admins enable row level security;
     alter table ${s}.meta enable row level security;`);
 }
 
@@ -49,7 +59,7 @@ export const dbStore: Store = {
   async read(tab, o: ReadOpts = {}) {
     const t = tableOf(tab); if (!t) return [];
     const q = sql(), cols = t.cols.filter((c) => !o.omit?.includes(c)), any = Object.entries(o.any ?? {});
-    const where = any.length ? q`where ${any.map(([k, v], i) => q`${i ? q`or` : q``} ${q(k)} = ${v}`)}` : q``;
+    const where = q`where ${o.org ? q`org = ${o.org}` : q`true`} and (${any.length ? any.map(([k, v], i) => q`${i ? q`or` : q``} ${q(k)} = ${v}`) : q`true`})`;
     const rows = await q`select ${q([...cols])} from ${q(schemaName())}.${q(t.name)} ${where} ${t.name === "config" ? q`` : q`order by seq`}`;
     return [[...cols], ...rows.map((r) => cols.map((c) => String(r[c])))];
   },
@@ -58,7 +68,7 @@ export const dbStore: Store = {
     const t = tableOf(tab), body = rows.filter((r) => r[0] !== t?.cols[0]); if (!t) return;
     const q = sql();
     for (let i = 0; i < body.length; i += 500) {
-      const part = body.slice(i, i + 500).map((r) => Object.fromEntries(t.cols.map((c, j) => [c, String(r[j] ?? "").replaceAll("\0", "")])));
+      const part = body.slice(i, i + 500).map((r) => Object.fromEntries(t.cols.map((c, j) => [c, String(r[j] || (c === "org" ? "smileculture" : "")).replaceAll("\0", "")])));
       await q`insert into ${q(schemaName())}.${q(t.name)} ${q(part, ...t.cols)} on conflict do nothing`;
     }
   },
@@ -66,9 +76,24 @@ export const dbStore: Store = {
   async put(tab, key, value) {
     const t = tableOf(tab); if (t?.name !== "config") throw new Error("put is only for config");
     const q = sql();
-    await q`insert into ${q(schemaName())}.config (key, value) values (${key}, ${value}) on conflict (key) do update set value = excluded.value`;
+    await q`insert into ${q(schemaName())}.config as c (key, value) values (${key}, ${value}) on conflict (key) do update set value = excluded.value, rev = c.rev + 1, saved_at = now()`;
   },
 };
+
+// The draft carries a revision so that two HR admins cannot silently overwrite each other.
+// rev: the revision the browser loaded (0 = none yet); null = overwrite on purpose. Returns the new revision, or null on a conflict.
+export async function saveDraft(key: string, value: string, rev: number | null, by: string): Promise<number | null> {
+  const q = sql(), t = q`${q(schemaName())}.config`;
+  const r = rev === 0
+    ? await q`insert into ${t} (key, value, saved_by) values (${key}, ${value}, ${by}) on conflict do nothing returning rev`
+    : await q`update ${t} set value = ${value}, rev = rev + 1, saved_by = ${by}, saved_at = now() where key = ${key} and (${rev === null} or rev = ${rev ?? 0}) returning rev`;
+  if (!r.length && rev === null) return saveDraft(key, value, 0, by);
+  return r.length ? (r[0].rev as number) : null;
+}
+export async function draftInfo(key: string) {
+  const [r] = await sql()`select value, rev, saved_by, saved_at from ${sql()(schemaName())}.config where key = ${key}`;
+  return r ? { value: r.value as string, rev: r.rev as number, by: r.saved_by as string, at: (r.saved_at as Date).toISOString() } : null;
+}
 
 // Without a database (local development) the app still runs on the Google Sheet.
 export const store: Store = dbUrl() ? dbStore : sheetStore;

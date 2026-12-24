@@ -21,6 +21,9 @@ export async function copyToSheet(db: Store, sheet: Store) {
   const T = tabs(), a = await db.read(T.attempts), p = await db.read(PLAY_TAB), sa = await sheet.read(T.attempts), sp = await sheet.read(PLAY_TAB);
   const col = Math.max(0, (sa[0] ?? []).indexOf("attempt_id")), haveA = new Set(sa.map((r) => r[sa.length ? col : 1])), key = (r: string[]) => r[0] + "|" + r[1], haveP = new Set(sp.map(key));
   const newA = a.slice(1).filter((r) => !haveA.has(r[1])), newP = p.slice(1).filter((r) => !haveP.has(key(r)));
+  // sheets made before organizations existed lack the last column's title
+  if (sa.length && !sa[0].includes("org")) await sheet.header?.(T.attempts, [...ATTEMPT_HEADERS]);
+  if (sp.length && !sp[0].includes("org")) await sheet.header?.(PLAY_TAB, [...PLAY_HEADERS]);
   if (newA.length) await sheet.append(T.attempts, [...(sa.length ? [] : [[...ATTEMPT_HEADERS]]), ...newA]);
   if (newP.length) await sheet.append(PLAY_TAB, [...(sp.length ? [] : [[...PLAY_HEADERS]]), ...newP]);
   const list = allAttempts(a, p);
@@ -29,8 +32,8 @@ export async function copyToSheet(db: Store, sheet: Store) {
     await sheet.replace(T.users, [[...USER_HEADERS], ...usersOf(list).map((x) => USER_HEADERS.map((h) => x[h]))]);
     await sheet.replace(T.summary, summaryRows(summarize(list), names));
   }
-  const cfg: Partial<Record<"live" | "draft", unknown>> = {};
-  for (const k of ["live", "draft"] as const) { const c = await readConfig(db, k); if (c) cfg[k] = c; }
+  const cfg: Record<string, unknown> = {};
+  for (const [k, v] of (await db.read(T.config)).slice(1)) cfg[k] = JSON.parse(v);
   if (Object.keys(cfg).length) await writeConfig(sheet, cfg);
   return { attempts: newA.length, plays: newP.length };
 }

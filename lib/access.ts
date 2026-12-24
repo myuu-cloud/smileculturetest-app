@@ -8,12 +8,12 @@ export const isAdminEmail = (email: string | null | undefined, raw?: string) =>
 export type Decision = { action: "next" | "rewrite" | "redirect" | "forbid"; to?: string };
 
 // pages are served by the single quiz client (/app.html); APIs check again on their own
-export function routeDecision(path: string, email: string | null, admins?: string): Decision {
-  const page = path === "/" || path === "/play" || path === "/quiz" || path === "/result" || path === "/admin" || path.startsWith("/admin/");
+export function routeDecision(path: string, email: string | null, search = ""): Decision {
+  const page = path === "/" || path === "/play" || path === "/quiz" || path === "/result" || /^\/q\/[^/]+(\/quiz|\/result)?$/.test(path) || path === "/admin" || path.startsWith("/admin/");
   if (!page) return { action: "next" };
   // playing needs no sign-in; when HR asks for one, the page shows only the Google button and the submit API checks again
   if (!path.startsWith("/admin")) return { action: "rewrite", to: "/app.html" };
-  if (!email) return { action: "redirect", to: "/?signin=" + encodeURIComponent(path) };
-  if (!isAdminEmail(email, admins)) return { action: "redirect", to: "/?denied=1" };
+  if (!email) return { action: "redirect", to: "/?signin=" + encodeURIComponent(path + search) };
+  // the page itself holds no data; which organizations this person manages is decided by the admin APIs (lib/session.ts)
   return { action: "rewrite", to: "/app.html" };
 }

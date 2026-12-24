@@ -4,7 +4,7 @@ import { routeDecision } from "@/lib/access";
 
 // Server-side gate for every page; the client never decides who is an admin.
 const gate = auth((req) => {
-  const d = routeDecision(req.nextUrl.pathname, req.auth?.user?.email ?? null);
+  const d = routeDecision(req.nextUrl.pathname, req.auth?.user?.email ?? null, req.nextUrl.search);
   if (d.action === "rewrite") return NextResponse.rewrite(new URL(d.to!, req.url));
   if (d.action === "redirect") return NextResponse.redirect(new URL(d.to!, req.url));
   return NextResponse.next();
@@ -17,4 +17,4 @@ export default function middleware(req: NextRequest, ev: NextFetchEvent) {
   return (gate as unknown as NextMiddleware)(req, ev);
 }
 
-export const config = { matcher: ["/", "/play", "/quiz", "/result", "/admin", "/admin/:path*"] };
+export const config = { matcher: ["/", "/play", "/quiz", "/result", "/q/:slug", "/q/:slug/quiz", "/q/:slug/result", "/admin", "/admin/:path*"] };

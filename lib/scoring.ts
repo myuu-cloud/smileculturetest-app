@@ -1,7 +1,7 @@
 // Server copy of the quiz scoring (same rules as computeScores()/liveQuestions() in public/app.html; tests/scoring.test.ts checks they agree).
 export type Culture = { id: string; name?: string };
 export type Question = { a: string; b: string; q?: string; optA?: string; optB?: string };
-export type Config = { meta?: { login?: string }; version?: number; perPair?: number; cultures: Culture[]; questions: Question[] };
+export type Config = { meta?: { login?: string; [k: string]: unknown }; version?: number; perPair?: number; cultures: Culture[]; questions: Question[] };
 export type Answers = { order: string[]; swap: Record<string, boolean>; ans: Record<string, number> };
 
 const pairKey = (a: string, b: string) => (a < b ? a + "|" + b : b + "|" + a);

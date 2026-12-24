@@ -1,13 +1,14 @@
 import { createSign } from "node:crypto";
 
 // Google Sheets REST API (v4) with a service account; server-only. No SDK: one signed JWT + fetch.
-// omit: columns not needed; any: rows matching at least one value. The Sheet ignores both and returns everything.
-export type ReadOpts = { omit?: string[]; any?: Record<string, string> };
+// org: one organization only; omit: columns not needed; any: rows matching at least one value. The Sheet ignores all three and returns everything.
+export type ReadOpts = { org?: string; omit?: string[]; any?: Record<string, string> };
 export interface Store {
   read(tab: string, o?: ReadOpts): Promise<string[][]>;
   append(tab: string, rows: (string | number)[][]): Promise<void>;
   replace(tab: string, rows: (string | number)[][]): Promise<void>;
   put?(tab: string, key: string, value: string): Promise<void>;
+  header?(tab: string, row: string[]): Promise<void>;
 }
 
 const need = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`Missing env ${k}`); return v; };
@@ -61,18 +62,19 @@ export const sheetStore: Store = {
   async replace(tab, rows) { assertWritable(); await ensureTab(tab);
     await api(`/values/${range(tab)}:clear`, { method: "POST", body: "{}" });
     if (rows.length) await api(`/values/${range(tab, "A1")}?valueInputOption=RAW`, { method: "PUT", body: JSON.stringify({ values: rows }) }); },
+  async header(tab, row) { assertWritable(); await api(`/values/${range(tab, "A1")}?valueInputOption=RAW`, { method: "PUT", body: JSON.stringify({ values: [row] }) }); },
 };
 
 export const sheetUrl = () => process.env.GOOGLE_SHEETS_SPREADSHEET_ID ? `https://docs.google.com/spreadsheets/d/${process.env.GOOGLE_SHEETS_SPREADSHEET_ID}/edit` : null;
 
 // Quiz configuration (live + draft) lives in the config table, or the Config tab: one row per key; in a Sheet the JSON is split over cells (a cell holds max 50,000 chars).
 const CHUNK = 45_000;
-export async function readConfig(store: Store, key: "live" | "draft") {
+export async function readConfig(store: Store, key: string) {
   const row = (await store.read(tabs().config, { any: { key } })).find((r) => r[0] === key);
   if (!row) return null;
   try { return JSON.parse(row.slice(1).join("")); } catch { return null; }
 }
-export async function writeConfig(store: Store, entries: Partial<Record<"live" | "draft", unknown>>) {
+export async function writeConfig(store: Store, entries: Record<string, unknown>) {
   if (store.put) { for (const [k, v] of Object.entries(entries)) await store.put(tabs().config, k, JSON.stringify(v)); return; }
   const rows = (await store.read(tabs().config)).filter((r) => r[0] && !(r[0] in entries));
   for (const [k, v] of Object.entries(entries)) { const s = JSON.stringify(v), parts: string[] = []; for (let i = 0; i < s.length; i += CHUNK) parts.push(s.slice(i, i + CHUNK)); rows.push([k, ...parts]); }

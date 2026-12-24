@@ -620,11 +620,6 @@ if(!document.documentElement.classList.contains('wait'))renderHome();
 
 # --- settings: how people get in
 R('<section class="panel"><h2>ข้อความหน้าแรก</h2>', '${loginPanel(m)}\n <section class="panel"><h2>ข้อความหน้าแรก</h2>')
-R('function admSettings(){', r"""function loginPanel(m){const k=loginMode(m),g=m.first==='google',o=(n,v,on,t)=>`<label><input type="radio" name="${n}" value="${v}" ${on?'checked':''}><span>${t}</span></label>`;
- const S='เริ่มเล่น',G='เข้าสู่ระบบด้วย Google',pv=k==='google'?`<span class="on">${G}</span><small>ควิซนี้ต้องเข้าสู่ระบบก่อนเล่น</small>`:k==='guest'?`<span class="on">${S}</span>`:`<span class="on">${g?G:S}</span><span>${g?S:G}</span>`;
- return`<section class="panel" id="lgPanel"><h2>การเข้าเล่น</h2><p class="note" style="margin-bottom:14px">คนที่ไม่ล็อกอิน ช่องอีเมลในตารางผลจะเป็น -</p><div class="lgset"><div><fieldset><legend>ต้องล็อกอินไหม</legend>${o('login','both',k==='both','เล่นได้เลย หรือจะล็อกอินก็ได้')}${o('login','guest',k==='guest','เล่นได้เลย ไม่มีปุ่มล็อกอิน')}${o('login','google',k==='google','ต้องล็อกอินก่อนเล่น')}</fieldset>${k==='both'?`<fieldset><legend>ปุ่มหลัก</legend>${o('first','guest',!g,S)}${o('first','google',g,G)}</fieldset>`:''}</div><div class="lgpv" aria-label="ตัวอย่างปุ่มหน้าแรก"><small>ตัวอย่างหน้าแรก</small>${pv}</div></div></section>`}
-document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('#lgPanel input');if(!i)return;const m=D().meta=D().meta||{},v=i.value;if(i.name==='login'){if(v==='both')delete m.login;else m.login=v}else if(v==='google')m.first=v;else delete m.first;setDirty(true);$('lgPanel').outerHTML=loginPanel(m);const n=document.querySelector(`#lgPanel input[name="${i.name}"][value="${v}"]`);if(n)n.focus({preventScroll:true})});
-function admSettings(){""")
 # --- settings: system default reset panel (after the share panel exists)
 R(' <section class="panel share">', ' <section class="panel"><h2>ระบบคิดผลอย่างไร</h2><ul class="adm-how"><li><b>คะแนน</b> แต่ละข้อให้ 1–3 แต้มกับฝั่งที่ผู้เล่นเลือก (ค่อนไป / แน่ ๆ / มาก ๆ) เปอร์เซ็นต์ = แต้มที่ได้ ÷ (3 × จำนวนข้อที่ Culture นั้นอยู่)</li><li><b>คู่หู และ คู่กัด</b> ดูจากข้อที่ Culture หลักเจอกับ Culture อื่นตรง ๆ เท่านั้น คู่หูคือตัวที่ผู้เล่นเอียงไปทางตัวหลักน้อยที่สุด (ลังเลที่สุด) คู่กัดคือตัวที่เอียงไปทางตัวหลักมากที่สุด</li><li>ผลมาจากคำตอบของผู้เล่นคนเดียว ไม่ได้วัดตัวเพื่อนร่วมงาน และแต่ละคู่วัดจาก 1 ข้อ ถ้าตั้งเป็น 2–3 ข้อต่อคู่ในขั้นที่ 3 ผลส่วนนี้จะนิ่งขึ้น</li><li><b>ถ้าคะแนนรวมเท่ากัน</b> ตัดสินตัวหลักตามลำดับ 1) ข้อที่ Culture ที่เสมอกันเจอกันตรง ๆ 2) จำนวนครั้งที่เลือก "มาก ๆ" 3) จำนวนครั้งที่เลือก "แน่ ๆ" ขึ้นไป</li></ul><p class="note">หน้านี้ผู้เล่นไม่เห็น ส่วนนี้ไว้ให้ HR ตอบคำถามเวลามีคนสงสัยว่าผลมาจากไหน</p></section>\n <section class="panel"><h2>คืนค่าเริ่มต้นของระบบ</h2><p class="note">กลับไปใช้ 8 Culture ตัวละคร 8 ตัว และชุดคำถามเริ่มต้นของ smileCULTURE ใช้ได้แม้บันทึกร่างไปแล้ว ระบบแทนที่ร่างปัจจุบัน ส่วนที่พนักงานเห็นจะเปลี่ยนเมื่อกดเผยแพร่เท่านั้น</p><div class="row" style="margin-top:12px"><button class="btn danger sm" data-act="resetDefault">↺ คืนค่าเริ่มต้นของระบบ</button></div></section>\n <section class="panel share">')
 # --- /play: night share card and recap stories
@@ -645,6 +640,59 @@ R("async function showResult(sc,fresh){lastResult=sc;show('vResult');", "async f
 # --- /play result polish
 R('<button id="saveCard" class="btn primary">📸 บันทึกภาพ & แชร์</button>', '<button id="saveCard" class="btn primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>บันทึกการ์ด & แชร์</button>')
 R('char(main,cx-215,170,430,540);', "char(main,cx-215,170,430,540);\n if(PL&&typeof PSTATS!=='undefined'&&PSTATS&&PSTATS.total>=10){const pc=Math.max(1,Math.round((PSTATS.byMain[main.id]||1)/PSTATS.total*100)),bx=cx+250,by0=260;x.save();x.translate(bx,by0);x.rotate(-.12);x.fillStyle='#f7b51e';x.beginPath();for(let k=0;k<24;k++){const a=k*Math.PI/12,rr=k%2?92:108;x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath();x.fill();font(700,24,B);txt('มีแค่',0,-24,'#24267a');font(800,54);txt(pc+'%',0,30,'#24267a');font(700,22,B);txt('ที่เป็นแบบนี้',0,62,'#24267a');x.restore()}")
+
+# --- organizations: /q/<slug> players, /admin?org=<slug>, super admin (scripts/org-client.js and .css)
+import os
+_here = os.path.dirname(os.path.abspath(__file__))
+_part = lambda n: open(os.path.join(_here, n), encoding='utf8').read()
+R('(function(){var p=location.pathname,h=document.documentElement,q=window.__pre={};', '(function(){var p=location.pathname,h=document.documentElement,q=window.__pre={},m=p.match(/^\\/q\\/([a-z0-9-]+)/),o=window.__org=m?m[1]:/^\\/admin/.test(p)?new URLSearchParams(location.search).get("org")||"":"";window.__base=m?m[0]:"";if(m)p=p.slice(m[0].length)||"/";')
+R('.forEach(function(u){q[u]=fetch(', '.forEach(function(u){if(o)u+="?org="+encodeURIComponent(o);q[u]=fetch(')
+s = s.replace('</head>', '<style>' + _part('org-client.css') + '</style></head>', 1) if '</head>' in s else s.replace('<body', '<style>' + _part('org-client.css') + '</style><body', 1) if '<body' in s else s.replace('\n<script>\n', '\n<style>' + _part('org-client.css') + '</style>\n<script>\n', 1)
+assert '.orgbar{' in s
+R("const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};",
+  "// each organization's answers, name and teams are kept apart in this browser\nconst OBASE=window.__base||'',lk=k=>OBASE?OBASE+':'+k:k,lpath=()=>location.pathname.slice(OBASE.length)||'/',orgUrl=u=>window.__org?u+(u.includes('?')?'&':'?')+'org='+encodeURIComponent(window.__org):u;\nconst ls={get(k){try{return JSON.parse(localStorage.getItem(lk(k))||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(lk(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(lk(k))}catch(e){}}};")
+R("async function API(path,body,method){const go=", "async function API(path,body,method){path=orgUrl(path);const go=")
+R("{status:r.status,code:j.code})", "{status:r.status,code:j.code,info:j})")
+R("fetch('/api/play'+(body?'':'?team='+PTEAM),", "fetch(orgUrl('/api/play'+(body?'':'?team='+PTEAM)),")
+R("window.SHARE_URL=location.origin+(PLAY?'/play':'');", "window.SHARE_URL=location.origin+(PLAY?'/play':OBASE);")
+R("const base=PLAY?'/play':'/';if(!PTEAM)", "const base=PLAY?'/play':OBASE||'/';if(!PTEAM)")
+R("const j=await API(p==='cfg/live'?'/api/config':'/api/admin/config');", "let j;try{j=await API(p==='cfg/live'?'/api/config':'/api/admin/config')}catch(e){if(e.code==='noorg')QINFO={state:'noorg'};throw e}if(p==='cfg/live')QINFO={state:j.state||'open',org:j.org};else DRAFT_REV=j.rev||0;")
+R("if(p==='cfg/live')return API('/api/admin/publish',{config:d});if(p==='cfg/draft')return API('/api/admin/config',{config:d},'PUT');", "if(p==='cfg/live'){const r=await saveConfig('/api/admin/publish',d);if(QINFO.state==='unpublished')QINFO.state='open';return r}if(p==='cfg/draft')return saveConfig('/api/admin/config',d,'PUT');")
+R("function applyCfg(c){CFG=c;if(!CFG.meta)CFG.meta=clone(DEFAULT_CFG.meta);QS=liveQuestions()}", "function applyCfg(c){CFG=c;if(!CFG.meta)CFG.meta=clone(DEFAULT_CFG.meta);QS=liveQuestions();if(!IN_ADMIN)orgCfg()}")
+R("return l==='google'||l==='guest'?l:'both'}", "return l==='domain'?'google':l==='google'||l==='guest'?l:'both'}")
+R("signIn(backTo()||'/quiz'+", "signIn(backTo()||OBASE+'/quiz'+")
+R("signIn('/result')", "signIn(OBASE+'/result')")
+R("authPost('/api/auth/signout','/')", "authPost('/api/auth/signout',OBASE||'/')")
+R("nl.remove()}}\n", "nl.remove()}orgStart(answered)}\n")
+R("const last=ls.get('cq-last');$('lastBtn').hidden=!(last&&last.v===CFG.version);", "const last=ls.get('cq-last');$('lastBtn').hidden=!(last&&(last.v===CFG.version||(CFG.meta||{}).once));")
+R("if(p==='/quiz'){if(!ME.signedIn&&", "if(p==='/quiz'){if(QINFO.state!=='open'||((CFG.meta||{}).once&&ls.get('cq-last')&&!loadAttempt())||!ME.signedIn&&")
+R("catch(e){if(e.status===409&&e.code==='stale')", "catch(e){if(submitRefused(e,note));else if(e.status===409&&e.code==='stale')")
+R("if(!n){er.hidden=false;inp.focus();return}", "if(!n){if(must)er.textContent='พิมพ์ชื่อเล่นก่อนนะ';er.hidden=false;inp.focus();return}")
+R("const live=()=>{tag.textContent=val()", "const must=!edit&&(CFG.meta||{}).nameReq&&!ME.signedIn;if(must)d.querySelector('.anx').hidden=true;\n const live=()=>{tag.textContent=val()")
+R("const key=e=>{if(e.key==='Escape')end('');else if(e.key==='Tab'){const F=[...d.querySelectorAll('input,button')]", "const key=e=>{if(e.key==='Escape'){if(!must)end('')}else if(e.key==='Tab'){const F=[...d.querySelectorAll('input,button')].filter(x=>!x.hidden)")
+R("คุณจะตอบยังไง?';playHomeStats();if($('playChat'))return;const c=document.createElement('div');c.id='playChat';c.className='pchat';c.innerHTML='<div class=\"pc-top\"><i aria-hidden=\"true\">ห</i><b>หัวหน้า</b><small>ศุกร์ 17:00</small></div><div class=\"pc-msg\"><span class=\"pc-dots\"", "คุณจะตอบยังไง?';orgHero();playHomeStats();if($('playChat'))return;const c=document.createElement('div');c.id='playChat';c.className='pchat';c.innerHTML='<div class=\"pc-top\"><i aria-hidden=\"true\">ห</i><b>หัวหน้า</b><small>ศุกร์ 17:00</small></div><div class=\"pc-msg\"><span class=\"pc-dots\"", s.count("คุณจะตอบยังไง?';playHomeStats();if($('playChat'))return;const c=document.createElement('div');c.id='playChat';c.className='pchat';c.innerHTML='<div class=\"pc-top\"><i aria-hidden=\"true\">ห</i><b>หัวหน้า</b><small>ศุกร์ 17:00</small></div><div class=\"pc-msg\"><span class=\"pc-dots\""))
+assert 'orgHero();playHomeStats' in s
+R("const adminPath=t=>t==='results'?'/admin/results':t==='settings'?'/admin/settings':'/admin';", "const adminPath=t=>(t==='results'?'/admin/results':t==='settings'?'/admin/settings':t==='orgs'?'/admin/orgs':'/admin')+(window.__org?'?org='+encodeURIComponent(window.__org):'');")
+R("function setPath(p){if(PLAY)return;if(location.pathname!==p)history.pushState(null,'',p)}", "function setPath(p){if(PLAY)return;const adm=/^\\/admin/.test(p);if(!adm&&OBASE)p=OBASE+(p==='/'?'':p);if(location.pathname+(adm?location.search:'')!==p)history.pushState(null,'',p)}")
+R("async function route(){const p=location.pathname;", "async function route(){const p=lpath();")
+R("if(!canEdit){show('vHome');renderHome();return}ADM.tab=p==='/admin/results'?'results':p==='/admin/settings'?'settings':(ADM.tab==='results'||ADM.tab==='settings'?'cultures':ADM.tab||'cultures');", "if(!canEdit){location.replace('/?denied=1');return}ADM.tab=p==='/admin/results'?'results':p==='/admin/settings'?'settings':p==='/admin/orgs'&&ME.superAdmin?'orgs':['results','settings','orgs'].includes(ADM.tab)?'cultures':ADM.tab||'cultures';if(!can('edit')&&['cultures','chars','questions'].includes(ADM.tab))ADM.tab='results';")
+R("sample=ME.isAdmin?(ME.ai?sampleBridge:manualBridge):null;", "sample=ME.isAdmin&&can('ai')?(ME.ai?sampleBridge:manualBridge):null;")
+R("$('adminBtn').onclick=()=>openAdmin();", "$('adminBtn').onclick=()=>ME.org&&(OBASE||ME.org.slug!==HOME_ORG)?goOrg(ME.org.slug):openAdmin();")
+R("$('admBack').onclick=()=>{show('vHome');renderHome()};", "$('admBack').onclick=()=>{if(window.__org&&orgSlug()!==HOME_ORG)location.href=orgLink(orgSlug());else{show('vHome');renderHome()}};")
+R(" if(!PLAY)await who();\n", " if(!PLAY)await who();\n // an HR who does not manage the home organization goes straight to their own\n if(IN_ADMIN&&!window.__org&&ME.org&&ME.org.slug!==HOME_ORG){location.replace(location.pathname+'?org='+encodeURIComponent(ME.org.slug));return}\n")
+R(" try{await route()}finally{", " if(orgStop()){document.documentElement.classList.remove('wait','boot');return}\n try{await route()}finally{")
+R("ls.get('cq-pending')&&location.pathname!=='/result')submitResult();", "ls.get('cq-pending')&&lpath()!=='/result')submitResult();")
+R("async function openAdmin(){if(!canEdit)return;show('vAdmin');", "async function openAdmin(){if(!canEdit)return;show('vAdmin');orgHead();$('admTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.tab===ADM.tab));")
+R(" renderAdmin();setDirty(ADM.dirty)}", " renderAdmin();setDirty(ADM.dirty);afterAdmin()}")
+R("function renderAdmin(){const body=$('admBody');$('pubErr').innerHTML='';if(ADM.tab!=='chars')closeEditor();", "function renderAdmin(){const body=$('admBody');$('pubErr').innerHTML='';orgProg();if(ADM.tab!=='chars')closeEditor();\n if(ADM.tab==='orgs'){body.innerHTML=admOrgs();wireAdmin();wireOrgs();return}")
+R("function setDirty(v){ADM.dirty=v;", "function setDirty(v){ADM.dirty=v;orgProg();")
+R(":'พนักงานกำลังเห็นชุดเริ่มต้น');", ":isLive()?'พนักงานกำลังเห็นชุดเริ่มต้น':'ยังไม่เผยแพร่ ลิงก์ยังเล่นไม่ได้');")
+R("function validate(d){const errs=[],cs=d.cultures;", "function validate(d){const errs=accessErrs(d.meta),cs=d.cultures;")
+R("ADM.draft=Object.assign(clone(d),{version:D().version});", "{const b=D().meta;ADM.draft=Object.assign(clone(d),{version:D().version});if(orgSlug()!==HOME_ORG)ADM.draft.meta=b}")
+R('<code>${esc(location.origin)}</code><button class="btn quiet sm" data-copy="">คัดลอกลิงก์พนักงาน</button><a class="btn quiet sm" href="/" ', '<code>${esc(location.origin+orgLink(orgSlug()))}</code><button class="btn quiet sm" data-copy="${esc(orgLink(orgSlug()))}">คัดลอกลิงก์พนักงาน</button><a class="btn quiet sm" href="${esc(orgLink(orgSlug())||\'/\')}" ')
+R("หน้า Admin เปิดได้เฉพาะอีเมลที่อยู่ในรายชื่อผู้ดูแล ที่ตั้งไว้บนเซิร์ฟเวอร์", "หน้า Admin เปิดได้เฉพาะอีเมล HR ที่ผู้ดูแลระบบเพิ่มไว้")
+R("ส่วนผลที่ส่งไปแล้วยังนับอยู่ ผลล่าสุดดูได้ในหน้านี้ และคัดลอกลง Google Sheet ให้วันละครั้ง", "ส่วนผลที่ส่งไปแล้วยังนับอยู่")
+R("// ================= boot =================\n", _part('org-client.js') + "\n// ================= boot =================\n")
 
 open(dst, 'w', encoding='utf8').write(s)
 print('ported', len(s))

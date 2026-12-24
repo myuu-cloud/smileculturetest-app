@@ -7,7 +7,9 @@ The Culture quiz (felt 3D characters, Studio, Admin) as a Vercel app with option
 | `/` | everyone | intro, privacy notice, Google sign-in |
 | `/quiz` | signed-in users | the quiz |
 | `/result` | signed-in users | own latest result |
-| `/admin`, `/admin/results`, `/admin/settings` | emails in `ADMIN_EMAILS` | HR dashboard |
+| `/q/<slug>` | everyone | the quiz of one organization |
+| `/admin`, `/admin/results`, `/admin/settings` | HR of an organization (`?org=<slug>`) | HR dashboard |
+| `/admin/orgs` | super admin | all organizations |
 
 ## How it works
 
@@ -16,6 +18,14 @@ The Culture quiz (felt 3D characters, Studio, Admin) as a Vercel app with option
 - **Admin**: `lib/access.ts` matches the session email against `ADMIN_EMAILS` (server only). Non-admins get redirected from `/admin/*` (pages) or HTTP 403 (APIs). Signed-out users get 401 / redirect to sign-in.
 - **Submit** `POST /api/quiz/submit`: identity from the session only; answers validated; score recalculated on the server (`lib/scoring.ts`, tested for parity with the browser code); `attempt_id` (created when the quiz starts, reused on retries) makes the call idempotent; next `attempt_number` = user's existing attempts + 1; saves one row in `attempts`.
 - **Config** (Cultures, characters, questions, draft/live): stored in the `config` table.
+
+### Organizations
+
+- The original site (`/`, `/play`) is the home organization `smileculture`. Every other organization has its own quiz, link, results and HR emails, and starts as an unpublished copy of the home quiz.
+- **Super admin**: `SUPER_ADMIN_EMAILS`; while that is not set, everyone in `ADMIN_EMAILS`. Creates organizations, adds HR emails and switches off what HR may do (`lib/orgs.ts`). `ADMIN_EMAILS` always manages the home organization.
+- **HR** sees only their own organization; every admin API checks this on the server (`lib/session.ts`).
+- Access rules (sign-in, company email, nickname, one attempt, team link, dates) are part of the published config and enforced in `lib/rules.ts`.
+- Client code: `scripts/org-client.js` and `.css`, inlined into `public/app.html` by `port-client.py`.
 
 ### Storage
 

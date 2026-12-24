@@ -2,7 +2,8 @@ import { adminOnly, json } from "@/lib/session";
 
 // Admin-only stand-in for the artifact's Claude sampling (AI-written texts, questions, character designs).
 export async function POST(req: Request) {
-  const g = await adminOnly(); if (g.res) return g.res;
+  const g = await adminOnly(req); if (g.res) return g.res;
+  if (!g.can("ai")) return json({ error: "AI is off for this organization" }, 403);
   const key = process.env.ANTHROPIC_API_KEY; if (!key) return json({ error: "AI is not configured" }, 501);
   const b = await req.json().catch(() => null);
   if (!b || typeof b.prompt !== "string" || b.prompt.length > 200_000) return json({ error: "prompt required" }, 400);

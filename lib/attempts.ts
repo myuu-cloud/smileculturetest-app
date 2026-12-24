@@ -2,9 +2,10 @@ import type { Store } from "./sheets.ts";
 import { tabs } from "./sheets.ts";
 import { computeScores, type Answers, type Config } from "./scoring.ts";
 
-export const ATTEMPT_HEADERS = ["submission_id","attempt_id","user_id","email","display_name","attempt_number","started_at","completed_at","duration_seconds","total_score","maximum_score","main_result","secondary_result","answers_json","result_json","quiz_version","status","created_at"] as const;
-export const USER_HEADERS = ["user_id","email","display_name","first_attempt_at","latest_attempt_at","total_attempts","latest_result","latest_score","highest_score"] as const;
+export const ATTEMPT_HEADERS = ["submission_id","attempt_id","user_id","email","display_name","attempt_number","started_at","completed_at","duration_seconds","total_score","maximum_score","main_result","secondary_result","answers_json","result_json","quiz_version","status","created_at","org"] as const;
+export const USER_HEADERS = ["user_id","email","display_name","first_attempt_at","latest_attempt_at","total_attempts","latest_result","latest_score","highest_score","org"] as const;
 export type Attempt = Record<(typeof ATTEMPT_HEADERS)[number], string>;
+const HOME = "smileculture";
 export type Identity = { id: string; email: string; name: string };
 
 // Attempts is the source of truth; Users and Summary are rebuilt from it. Duplicate attempt_ids (a lost race) count once.
@@ -16,9 +17,9 @@ export function parseAttempts(rows: string[][]): Attempt[] {
 }
 
 export function usersOf(list: Attempt[]) {
-  const by = new Map<string, Attempt[]>(); for (const a of list) by.set(a.user_id, [...(by.get(a.user_id) ?? []), a]);
+  const by = new Map<string, Attempt[]>(); for (const a of list) { const k = (a.org || HOME) + " " + a.user_id; by.set(k, [...(by.get(k) ?? []), a]); }
   return [...by.values()].map((L) => { L.sort((x, y) => x.completed_at.localeCompare(y.completed_at)); const last = L[L.length - 1];
-    return { user_id: last.user_id, email: last.email, display_name: last.display_name, first_attempt_at: L[0].completed_at, latest_attempt_at: last.completed_at, total_attempts: L.length, latest_result: last.main_result, latest_score: +last.total_score, highest_score: Math.max(...L.map((a) => +a.total_score)) }; });
+    return { user_id: last.user_id, email: last.email, display_name: last.display_name, first_attempt_at: L[0].completed_at, latest_attempt_at: last.completed_at, total_attempts: L.length, latest_result: last.main_result, latest_score: +last.total_score, highest_score: Math.max(...L.map((a) => +a.total_score)), org: last.org || HOME }; });
 }
 
 export function summarize(list: Attempt[]) {
@@ -39,16 +40,17 @@ export function summaryRows(s: ReturnType<typeof summarize>, names: Record<strin
 
 // Idempotent: the browser creates attemptId when the quiz starts and reuses it on every retry.
 // shortcut: attempt_number is count+1 at write time; two simultaneous submits by the SAME user with DIFFERENT attempt ids could share a number (counts stay right because they come from rows). Upgrade to a KV lock if that matters.
-export async function submitAttempt(store: Store, p: { user: Identity; attemptId: string; startedAt: string; answers: Answers; cfg: Config; now?: Date }) {
-  const T = tabs(), rows = await store.read(T.attempts, { omit: ["answers_json"], any: { user_id: p.user.id, attempt_id: p.attemptId } }), list = parseAttempts(rows);
+export async function submitAttempt(store: Store, p: { user: Identity; attemptId: string; startedAt: string; answers: Answers; cfg: Config; org?: string; once?: boolean; now?: Date }) {
+  const T = tabs(), rows = await store.read(T.attempts, { org: p.org ?? HOME, omit: ["answers_json"], any: { user_id: p.user.id, attempt_id: p.attemptId } }), list = parseAttempts(rows);
   const dup = list.find((a) => a.attempt_id === p.attemptId);
   if (dup) { if (dup.user_id !== p.user.id) throw Object.assign(new Error("attempt id belongs to another user"), { status: 409 }); return { attempt: dup, duplicate: true }; }
+  if (p.once && list.some((x) => x.user_id === p.user.id)) throw Object.assign(new Error("already played"), { status: 409, code: "once" });
   const now = p.now ?? new Date(), sc = computeScores(p.cfg, p.answers), main = sc.rank[0], start = new Date(p.startedAt);
   const startedOk = !isNaN(+start) && +start <= +now ? start : now;
   const a: Attempt = { submission_id: crypto.randomUUID(), attempt_id: p.attemptId, user_id: p.user.id, email: p.user.email, display_name: p.user.name,
     attempt_number: String(list.filter((x) => x.user_id === p.user.id).length + 1), started_at: startedOk.toISOString(), completed_at: now.toISOString(),
     duration_seconds: String(Math.round((+now - +startedOk) / 1000)), total_score: String(sc.pts[main]), maximum_score: String(sc.full[main]), main_result: main, secondary_result: sc.rank[1] || main,
-    answers_json: JSON.stringify(p.answers), result_json: JSON.stringify({ rank: sc.rank, pct: sc.pct, pts: sc.pts, full: sc.full, tie: sc.tie, m: sc.m }), quiz_version: String(p.cfg.version ?? ""), status: "completed", created_at: now.toISOString() };
+    answers_json: JSON.stringify(p.answers), result_json: JSON.stringify({ rank: sc.rank, pct: sc.pct, pts: sc.pts, full: sc.full, tie: sc.tie, m: sc.m }), quiz_version: String(p.cfg.version ?? ""), status: "completed", created_at: now.toISOString(), org: p.org ?? HOME };
   if (!rows.length) await store.append(T.attempts, [[...ATTEMPT_HEADERS]]);
   await store.append(T.attempts, [ATTEMPT_HEADERS.map((h) => a[h])]);
   if (store.put) return { attempt: a, duplicate: false }; // database: Users and Summary are worked out when read
