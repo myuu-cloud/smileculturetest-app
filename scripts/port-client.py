@@ -702,6 +702,8 @@ R("$('toHome').onclick=()=>{show('vHome');renderHome()};", "$('toHome').onclick=
 R('data-privacy>นโยบายความเป็นส่วนตัว</button></p>', 'data-privacy>นโยบายความเป็นส่วนตัว</button><a class="pvl" id="admLink" href="/admin">สำหรับ Admin</a></p>')
 R("const signIn=(cb='/')=>authPost('/api/auth/signin/google',cb)", "const signIn=(cb='/',pick)=>authPost('/api/auth/signin/google'+(pick||/^\\/admin/.test(cb)?'?prompt=select_account':''),cb)")
 R("if(qs.has('denied'))toast('บัญชีนี้ไม่มีสิทธิ์เข้าหน้า Admin');", "if(qs.has('denied')&&ME.signedIn&&!ME.isAdmin)setTimeout(noAccess);")
+# one way in at a time: the button on top replaces the quiet link once this account is an admin
+R("$('adminBtn').hidden=!canEdit;", "$('adminBtn').hidden=!canEdit;$('admLink').hidden=canEdit;")
 R("⚙ หน้า Admin สำหรับ HR", "⚙ หน้า Admin")
 import re
 s = re.sub(r"(?<=[\u0e00-\u0e7f] )HR(?=[ <'\"])|(?<=[>'])HR(?= [\u0e00-\u0e7f])", 'Admin', s)

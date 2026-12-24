@@ -20,5 +20,5 @@ html.play #vResult #toHome{display:inline-flex!important}
 .hday{margin:22px 0 4px;font:600 15px var(--f-body);color:#ffd36b}.hent{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:14px 0}.hent+.hent{border-top:1px solid #ffffff1f}.hent>time{font:500 14.5px/1.6 var(--f-num);color:#ffffffc7}.hact{margin:4px 0 0;font:500 15px/1.5 var(--f-body);color:#ffffffe0}.hact.publish{color:#7fe3b0}
 .hent ul{margin:8px 0 0;padding:0 0 0 18px;display:grid;gap:8px;font:400 15px/1.55 var(--f-body);color:#fff}.hent li::marker{color:#ffffff80}.hft{display:grid;gap:2px;margin-top:2px;font-size:14.5px}.hft del{color:#ffffffa8;text-decoration-color:#ffffff80;overflow-wrap:anywhere}.hft ins{color:#ffe3a1;text-decoration:none;overflow-wrap:anywhere}.hent summary{display:inline-flex;align-items:center;min-height:44px;color:#ffd36b;font:500 14.5px var(--f-body);cursor:pointer;text-decoration:underline;text-underline-offset:4px}.hmore{justify-self:start;margin-top:12px}
 .olinks{display:grid;gap:12px}.olinks>div>b{display:block;margin-bottom:6px;font:600 14.5px var(--f-body)}
-.foot .pvl+.pvl{margin-left:20px}a.pvl{display:inline-flex;align-items:center}
+.foot .pvl+.pvl{margin-left:20px}a.pvl:not([hidden]){display:inline-flex;align-items:center}
 @media (max-width:760px){.hppl button{grid-template-columns:1fr;gap:2px}.hent{grid-template-columns:1fr;gap:2px}}
