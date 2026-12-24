@@ -5,15 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node --experimental-strip-types scripts/db-setup.ts && next build",
     "start": "next start",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
-    "check:bundle": "node scripts/check-bundle.mjs",
-    "config:to-prod": "node --env-file=.env.local scripts/config-to-prod.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "next": "15.5.28",
     "next-auth": "5.0.0-beta.32",
+    "postgres": "3.4.11",
     "react": "19.1.1",
     "react-dom": "19.1.1"
   },

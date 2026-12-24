@@ -40,7 +40,7 @@ export function summaryRows(s: ReturnType<typeof summarize>, names: Record<strin
 // Idempotent: the browser creates attemptId when the quiz starts and reuses it on every retry.
 // shortcut: attempt_number is count+1 at write time; two simultaneous submits by the SAME user with DIFFERENT attempt ids could share a number (counts stay right because they come from rows). Upgrade to a KV lock if that matters.
 export async function submitAttempt(store: Store, p: { user: Identity; attemptId: string; startedAt: string; answers: Answers; cfg: Config; now?: Date }) {
-  const T = tabs(), rows = await store.read(T.attempts), list = parseAttempts(rows);
+  const T = tabs(), rows = await store.read(T.attempts, { omit: ["answers_json"], any: { user_id: p.user.id, attempt_id: p.attemptId } }), list = parseAttempts(rows);
   const dup = list.find((a) => a.attempt_id === p.attemptId);
   if (dup) { if (dup.user_id !== p.user.id) throw Object.assign(new Error("attempt id belongs to another user"), { status: 409 }); return { attempt: dup, duplicate: true }; }
   const now = p.now ?? new Date(), sc = computeScores(p.cfg, p.answers), main = sc.rank[0], start = new Date(p.startedAt);
@@ -51,6 +51,7 @@ export async function submitAttempt(store: Store, p: { user: Identity; attemptId
     answers_json: JSON.stringify(p.answers), result_json: JSON.stringify({ rank: sc.rank, pct: sc.pct, pts: sc.pts, full: sc.full, tie: sc.tie, m: sc.m }), quiz_version: String(p.cfg.version ?? ""), status: "completed", created_at: now.toISOString() };
   if (!rows.length) await store.append(T.attempts, [[...ATTEMPT_HEADERS]]);
   await store.append(T.attempts, [ATTEMPT_HEADERS.map((h) => a[h])]);
+  if (store.put) return { attempt: a, duplicate: false }; // database: Users and Summary are worked out when read
   const all = [...list, a], names = Object.fromEntries(p.cfg.cultures.map((c) => [c.id, c.name || c.id]));
   await store.replace(T.users, [[...USER_HEADERS], ...usersOf(all).map((x) => USER_HEADERS.map((h) => x[h]))]);
   await store.replace(T.summary, summaryRows(summarize(all), names));

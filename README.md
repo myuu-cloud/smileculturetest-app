@@ -1,6 +1,6 @@
 # smileCULTURE Quiz — Next.js on Vercel
 
-The Culture quiz (felt 3D characters, Studio, Admin) as a Vercel app with Google sign-in and Google Sheets storage.
+The Culture quiz (felt 3D characters, Studio, Admin) as a Vercel app with optional Google sign-in, Supabase (Postgres) storage and a daily Google Sheet copy.
 
 | URL | Who | |
 |---|---|---|
@@ -14,17 +14,25 @@ The Culture quiz (felt 3D characters, Studio, Admin) as a Vercel app with Google
 - **UI**: `public/app.html` is the original quiz page, ported by `scripts/port-client.py` (its `window.claude` calls now go to the APIs below). `middleware.ts` checks the session and role **on the server** before serving it on any page route.
 - **Auth**: Auth.js (next-auth v5) with Google; JWT session. `user_id` = Google account `sub`; unverified emails are rejected.
 - **Admin**: `lib/access.ts` matches the session email against `ADMIN_EMAILS` (server only). Non-admins get redirected from `/admin/*` (pages) or HTTP 403 (APIs). Signed-out users get 401 / redirect to sign-in.
-- **Submit** `POST /api/quiz/submit`: identity from the session only; answers validated; score recalculated on the server (`lib/scoring.ts`, tested for parity with the browser code); `attempt_id` (created when the quiz starts, reused on retries) makes the call idempotent; next `attempt_number` = user's existing attempts + 1; appends to **Attempts**, then rebuilds **Users** and **Summary** from Attempts.
-- **Config** (Cultures, characters, questions, draft/live): stored in a **Config** tab (auto-created).
+- **Submit** `POST /api/quiz/submit`: identity from the session only; answers validated; score recalculated on the server (`lib/scoring.ts`, tested for parity with the browser code); `attempt_id` (created when the quiz starts, reused on retries) makes the call idempotent; next `attempt_number` = user's existing attempts + 1; saves one row in `attempts`.
+- **Config** (Cultures, characters, questions, draft/live): stored in the `config` table.
 
-### Sheets structure (tabs are created automatically)
+### Storage
 
-- **Attempts** — one row per completed attempt: `submission_id, attempt_id, user_id, email, display_name, attempt_number, started_at, completed_at, duration_seconds, total_score, maximum_score, main_result, secondary_result, answers_json, result_json, quiz_version, status, created_at`. This is the source of truth.
-- **Users** — one row per user: `user_id, email, display_name, first_attempt_at, latest_attempt_at, total_attempts, latest_result, latest_score, highest_score` (rebuilt on every submit).
-- **Summary** — totals, unique/repeat users, repeat %, avg attempts/user, avg score, most common result, attempts per day / per Culture / per email (rebuilt on every submit).
+Results, team boards and the quiz config live in Supabase Postgres (`lib/db.ts`). Vercel's Supabase integration sets `POSTGRES_URL`; Production uses the schema `quiz`, every other environment `quiz_preview`.
+
+- `npm run build` first runs `scripts/db-setup.ts`: it creates the tables and, until the first backup has run, copies in whatever the Sheet has and the database does not. If the database cannot be reached the build fails and the previous version stays live.
+- `/api/cron/backup` runs daily around 02:00 Bangkok time (`vercel.json`). It adds new results to the Sheet, rebuilds Users/Summary/Config there, and keeps the free Supabase project active. It never deletes results from the Sheet.
+- Without `POSTGRES_URL` (local development) the app reads and writes the Google Sheet directly.
+
+To remove a person's result, delete it in both places: `delete from quiz.attempts where email = '...'` in the Supabase SQL editor (guests: use `attempt_id`, also `play_id` in `quiz.plays`), and their rows in the Sheet's **Attempts** and **Plays** tabs.
+
+### Sheets structure (the daily copy; tabs are created automatically)
+
+- **Attempts** — one row per completed attempt: `submission_id, attempt_id, user_id, email, display_name, attempt_number, started_at, completed_at, duration_seconds, total_score, maximum_score, main_result, secondary_result, answers_json, result_json, quiz_version, status, created_at`. 
+- **Users** — one row per user: `user_id, email, display_name, first_attempt_at, latest_attempt_at, total_attempts, latest_result, latest_score, highest_score` (rebuilt by the daily copy).
+- **Summary** — totals, unique/repeat users, repeat %, avg attempts/user, avg score, most common result, attempts per day / per Culture / per email (rebuilt by the daily copy).
 - **Config** — app settings (do not edit by hand).
-
-To remove a person's result, delete their rows in **Attempts**; Users/Summary refresh on the next submit (and the dashboard reads Attempts directly).
 
 ## 1. Google Cloud setup
 
@@ -51,7 +59,7 @@ To remove a person's result, delete their rows in **Attempts**; Users/Summary re
 npm install
 cp .env.example .env.local   # fill in, using the TEST spreadsheet
 npm run dev                  # http://localhost:3000
-npm test                     # scoring parity, attempt counting, access rules, preview guard
+npm test                     # TEST_POSTGRES_URL=... also runs the database test; scoring parity, attempt counting, access rules, preview guard
 ```
 
 ## 4. Vercel deployment
@@ -85,16 +93,6 @@ npm test && npm run build
 ```
 
 `port-client.py` stops with `PORT FAILED` if the artifact changed where a patch applies; fix the matching `R(...)` line.
-
-## Copying characters/questions from Test to Production
-
-Edit in `/admin` locally (Test sheet), then copy the whole **Config** tab to the Production sheet in one go:
-
-```bash
-npm run config:to-prod
-```
-
-It overwrites only Production's Config tab (draft + live); results are untouched. The live site picks it up on the next page load.
 
 ## Security checks
 

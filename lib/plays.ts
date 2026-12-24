@@ -61,7 +61,7 @@ export function playStats(list: Play[], team = "") {
 }
 
 export async function savePlay(store: Store, p: Play, now = new Date()) {
-  const rows = await store.read(PLAY_TAB);
+  const rows = await store.read(PLAY_TAB, { any: { play_id: p.play_id } });
   if (!rows.length) await store.append(PLAY_TAB, [[...PLAY_HEADERS]]);
   await store.append(PLAY_TAB, [[p.play_id, now.toISOString(), p.main, p.top3, p.team, p.name]]);
 }

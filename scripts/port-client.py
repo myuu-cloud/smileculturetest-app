@@ -148,7 +148,7 @@ function admResults(){if(ADM.attErr)return`<p class="empty">${esc(ADM.attErr)} <
   <div class="kpi"><b>${S.avgAttemptsPerUser}</b><span>ครั้งต่อคนโดยเฉลี่ย</span></div><div class="kpi"><b>${S.avgScorePct}%</b><span>คะแนนเฉลี่ยของ Culture หลัก</span></div><div class="kpi"><b style="color:${top?esc(top.color):'inherit'}">${top?esc(top.name||top.short):'–'}</b><span>ผลที่พบบ่อยที่สุด</span></div></div>
  <section class="panel"><h2>ใครทำแบบทดสอบแล้วบ้าง</h2><div class="att-tools"><input class="q" data-f-att="q" placeholder="ค้นหาชื่อหรืออีเมล" value="${esc(F.q||'')}" aria-label="ค้นหาชื่อหรืออีเมล"><input type="date" data-f-att="from" value="${esc(F.from||'')}" aria-label="ตั้งแต่วันที่"><input type="date" data-f-att="to" value="${esc(F.to||'')}" aria-label="ถึงวันที่">
   <select data-f-att="res" aria-label="กรองตามผล"><option value="">ทุกผล</option>${CFG.cultures.map(c=>`<option value="${esc(c.id)}" ${F.res===c.id?'selected':''}>${esc(c.name||c.short)}</option>`).join('')}</select></div>
-  <div class="row" style="margin:10px 0"><button class="btn quiet sm" data-act="attCsv">⇩ ส่งออก CSV</button>${ADM.att.sheetUrl?`<a class="btn quiet sm" href="${esc(ADM.att.sheetUrl)}" target="_blank" rel="noopener">เปิด Google Sheet</a>`:''}<button class="link" data-act="attReload">↻ โหลดใหม่</button></div>
+  <div class="row" style="margin:10px 0"><button class="btn quiet sm" data-act="attCsv">⇩ ส่งออก CSV</button>${ADM.att.sheetUrl?`<a class="btn quiet sm" href="${esc(ADM.att.sheetUrl)}" target="_blank" rel="noopener">เปิด Google Sheet (อัปเดตวันละครั้ง)</a>`:''}<button class="link" data-act="attReload">↻ โหลดใหม่</button></div>
   <div id="attTable">${attTable()}</div></section>
  ${admOrgCharts()}</div>`}
 function admOrgCharts(){const cs=CFG.cultures,ids=new Set(cs.map(c=>c.id));""")
@@ -161,7 +161,7 @@ s = s[:a] + '''<section class="panel share"><h2>ลิงก์สำหรั�
  <p class="note">ลิงก์เดียวส่งได้ทุกคน จะให้ล็อกอินก่อนเล่นไหม ตั้งได้ที่หัวข้อการเข้าเล่น หน้า Admin เปิดได้เฉพาะอีเมลที่อยู่ในรายชื่อผู้ดูแล ที่ตั้งไว้บนเซิร์ฟเวอร์</p>
  <div><b>ลิงก์สำหรับพนักงาน</b><div class="ln"><code>${esc(location.origin)}</code><button class="btn quiet sm" data-copy="">คัดลอกลิงก์พนักงาน</button><a class="btn quiet sm" href="/" target="_blank" rel="noopener">เปิดแบบทดสอบ</a></div></div>
  <div><b>ลิงก์สำหรับผู้ดูแล</b><div class="ln"><code>${esc(location.origin)}/admin</code><button class="btn quiet sm" data-copy="/admin">คัดลอกลิงก์ Admin</button><a class="btn quiet sm" href="/admin" target="_blank" rel="noopener">เปิดหน้า Admin</a></div></div>
- <p class="note">เมื่อกดเผยแพร่ชุดใหม่ คนที่ทำค้างไว้จะเริ่มชุดใหม่ ส่วนผลที่ส่งไปแล้วยังนับอยู่ ผลทุกครั้งเก็บใน Google Sheet แท็บ Attempts</p></section>''' + s[b:]
+ <p class="note">เมื่อกดเผยแพร่ชุดใหม่ คนที่ทำค้างไว้จะเริ่มชุดใหม่ ส่วนผลที่ส่งไปแล้วยังนับอยู่ ผลล่าสุดดูได้ในหน้านี้ และคัดลอกลง Google Sheet ให้วันละครั้ง</p></section>''' + s[b:]
 R(" const af=body.querySelector('[data-act=aiFill]');", " body.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const u=location.origin+b.dataset.copy;try{await navigator.clipboard.writeText(u);toast('คัดลอกแล้ว: '+u)}catch(e){prompt('คัดลอกลิงก์นี้',u)}});\n const af=body.querySelector('[data-act=aiFill]');")
 
 # --- wording that pointed at artifact permissions

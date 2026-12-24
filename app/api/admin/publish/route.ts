@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { adminOnly, json } from "@/lib/session";
-import { writeConfig, sheetStore } from "@/lib/sheets";
+import { writeConfig } from "@/lib/sheets";
+import { store } from "@/lib/db";
 import { checkConfig } from "@/lib/validate";
 
 export async function POST(req: Request) {
@@ -9,7 +10,7 @@ export async function POST(req: Request) {
   if (err) return json({ error: err }, 400);
   // keep the version the admin's page already applied, so their own next submit is not rejected as stale
   const v = body.config.version, live = { ...body.config, version: Number.isFinite(v) && v > 0 ? v : Date.now() };
-  await writeConfig(sheetStore, { live, draft: live });
+  await writeConfig(store, { live, draft: live });
   revalidateTag("quiz");
   return json({ ok: true, version: live.version });
 }
